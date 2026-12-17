@@ -13,7 +13,7 @@ const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/;
 const rgb = ([r, g, b], a = 1) => `rgb(${r} ${g} ${b} / ${a})`;
 const langOf = (text) => (JAPANESE.test(text) ? 'ja' : '');
 
-export function createNowPlayingView(root, { onPalette, reducedMotion = false }) {
+export function createNowPlayingView(root, { onPalette, fixedPalette = null, reducedMotion = false }) {
   const $ = (id) => root.getElementById(id);
   const els = {
     backdrop: $('backdrop'),
@@ -169,7 +169,7 @@ export function createNowPlayingView(root, { onPalette, reducedMotion = false })
       if (token !== artToken) return; // a newer cover arrived while decoding
     }
 
-    const palette = image ? paletteOf(image) : FALLBACK_PALETTE;
+    const palette = fixedPalette ?? (image ? paletteOf(image) : FALLBACK_PALETTE);
     paintBackdrop(image, palette);
     onPalette(palette);
     body.classList.toggle('is-no-art', !image);

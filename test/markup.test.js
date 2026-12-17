@@ -10,3 +10,8 @@ test('only the title and meta are live regions (the clock must not be announced 
   assert.ok(live.some((tag) => tag.includes('id="title"')));
   assert.ok(live.some((tag) => tag.includes('id="meta"')));
 });
+
+test('the × is a labelled button outside the now-playing block, so every style keeps it', () => {
+  assert.match(html, /<button[^>]*id="close"[^>]*aria-label="Quit aura"/);
+  assert.ok(html.indexOf('id="close"') > html.indexOf('</main>'));
+});

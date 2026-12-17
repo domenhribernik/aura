@@ -1,24 +1,42 @@
 // Wires the window together: IPC in, one animation loop, keys out.
 import { createNowPlayingView } from './nowplaying.js';
 import { createVisualizer } from './visualizer.js';
+import { visualizers } from './visualizers/index.js';
+import { FALLBACK_PALETTE, paletteFromHex } from './palette.js';
+
+// The looks chosen on the command line (src/main/options.js has checked them).
+const params = new URLSearchParams(location.search);
+document.body.classList.add(`style-${params.get('style')}`);
+const FIXED_PALETTES = {
+  cava: () => FALLBACK_PALETTE,
+  wal: () => paletteFromHex(params.get('wal').split(',')),
+};
+const fixedPalette = FIXED_PALETTES[params.get('colors')]?.() ?? null;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const visualizer = createVisualizer(
   document.getElementById('ridge'),
   document.getElementById('ridge-glow'),
+  visualizers[params.get('visualizer')],
   { reducedMotion },
 );
 const view = createNowPlayingView(document, {
   onPalette: (colors) => visualizer.setPalette(colors),
+  fixedPalette,
   reducedMotion,
 });
 
-// The ridge stays a little below the text block, whatever the layout.
+// The peaks stay a little below the text block, whatever the layout. A style
+// that hides the text gives them the whole canvas.
 const text = document.querySelector('.text');
 const RIDGE_GAP_PX = 24;
 const updateCeiling = () =>
-  visualizer.setCeiling(text.getBoundingClientRect().bottom + RIDGE_GAP_PX);
+  visualizer.setCeiling(
+    text.checkVisibility({ visibilityProperty: true })
+      ? text.getBoundingClientRect().bottom + RIDGE_GAP_PX
+      : 0,
+  );
 new ResizeObserver(updateCeiling).observe(text);
 addEventListener('resize', updateCeiling);
 
@@ -27,7 +45,7 @@ window.aura.onNowPlaying((np) => {
   visualizer.setPlaying(np?.status === 'Playing');
   requestAnimationFrame(updateCeiling);
 });
-const debug = new URLSearchParams(location.search).has('debug');
+const debug = params.has('debug');
 let debugFrames = 0;
 let debugPeak = 0;
 window.aura.onFrame(({ left, right }) => {
@@ -47,7 +65,7 @@ if (debug) {
   }, 1000);
 }
 
-const showFps = new URLSearchParams(location.search).has('fps');
+const showFps = params.has('fps');
 let frames = 0;
 let fpsSince = performance.now();
 
@@ -66,6 +84,8 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+document.getElementById('close').addEventListener('click', () => window.aura.quit());
 
 const KEYS = {
   ' ': () => window.aura.control('play-pause'),

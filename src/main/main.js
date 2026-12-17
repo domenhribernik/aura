@@ -1,28 +1,46 @@
 // aura's main process: owns cava, playerctl and artwork, and feeds the window.
 import { app, BrowserWindow, ipcMain, screen } from 'electron';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { isatty } from 'node:tty';
 import { fileURLToPath } from 'node:url';
 import { startCava } from './cava.js';
 import { startPlayerctl } from './playerctl.js';
 import { loadArtwork } from './artwork.js';
 import { createNowPlaying } from './nowplaying.js';
+import { appArgs, helpText, parseOptions } from './options.js';
+import { ancestorPids, hideTerminal } from './terminal.js';
+import { readWalColors } from './wal.js';
+import { visualizers } from '../renderer/visualizers/index.js';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const ACTIONS = new Set(['play-pause', 'next', 'previous']);
 
 // ── CLI ─────────────────────────────────────────────────────────────────────
-function flag(name) {
-  const i = process.argv.indexOf(name);
-  return i === -1 ? undefined : (process.argv[i + 1] ?? '');
+function leave(message, code) {
+  (code ? console.error : console.log)(message);
+  process.exit(code);
 }
-const has = (name) => process.argv.includes(name);
 
-const [width, height] = (flag('--size') ?? '1280x800').split('x').map(Number);
-const screenshotPath = flag('--screenshot');
-const screenshotAfterMs = Number(flag('--after') ?? 2500);
-const fakePath = flag('--fake');
-const showFps = has('--fps');
-const verbose = has('--verbose') || Boolean(screenshotPath) || showFps;
+const parsed = parseOptions(appArgs(process.argv));
+if (parsed.help) leave(helpText(), 0);
+if (parsed.error) leave(`aura: ${parsed.error}`, 2);
+const { options } = parsed;
+
+let wal = null;
+if (options.colors === 'wal') {
+  try {
+    wal = readWalColors();
+  } catch (err) {
+    leave(`aura: ${err.message}`, 2);
+  }
+}
+
+const [width, height] = (options.size ?? '1280x800').split('x').map(Number);
+const screenshotPath = options.screenshot;
+const screenshotAfterMs = Number(options.after ?? 2500);
+const fakePath = options.fake;
+const showFps = options.fps;
+const verbose = options.verbose || Boolean(screenshotPath) || showFps;
 
 app.setName('aura');
 
@@ -65,9 +83,28 @@ function createWindow() {
   if (screenshotPath) win.webContents.setFrameRate(60);
   win.removeMenu();
   win.loadFile(here('../renderer/index.html'), {
-    query: { ...(showFps ? { fps: '1' } : {}), ...(verbose ? { debug: '1' } : {}) },
+    query: {
+      style: options.style,
+      visualizer: options.visualizer,
+      colors: options.colors,
+      ...(wal ? { wal: wal.join(',') } : {}),
+      ...(showFps ? { fps: '1' } : {}),
+      ...(verbose ? { debug: '1' } : {}),
+    },
   });
-  if (!screenshotPath) win.once('ready-to-show', () => win.show());
+  if (!screenshotPath) {
+    // KWin hides the terminal the moment this window appears, so it has to be
+    // watching first.
+    const swap =
+      !options.keepTerminal && isatty(0)
+        ? hideTerminal({ auraPid: process.pid, ancestors: ancestorPids(process.pid) })
+        : Promise.resolve(false);
+    win.once('ready-to-show', async () => {
+      const hidden = await swap;
+      if (verbose) console.log(`terminal: ${hidden ? 'handed to KWin' : 'kept'}`);
+      if (!win.isDestroyed()) win.show();
+    });
+  }
   win.webContents.on('did-finish-load', () => send('aura:now-playing', nowPlaying.current()));
 
   win.webContents.on('console-message', (event) => {
@@ -114,7 +151,7 @@ app.whenReady().then(() => {
 
   sources.push(
     startCava({
-      barsPerChannel: 48,
+      barsPerChannel: visualizers[options.visualizer].bandsPerChannel,
       framerate: 60,
       onFrame: (frame) => {
         framesThisSecond++;

@@ -127,3 +127,10 @@ export function extractPalette(rgba, width, height) {
   );
   return { colors, fallback: false, share };
 }
+
+// A fixed palette from "#rrggbb" colours (pywal), lifted like a cover's so it
+// glows on the dark backdrop.
+export function paletteFromHex(hexes) {
+  const rgba = hexes.flatMap((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).concat(255));
+  return extractPalette(rgba, hexes.length, 1).colors;
+}

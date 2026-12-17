@@ -217,6 +217,45 @@ body.is-idle {
   display: none;
 }
 
+/* ── Quit: faint until pointed at ──────────────────────────────────────── */
+
+.close {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 48px;
+  height: 48px;
+  padding: 16px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  opacity: 0.45;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+  -webkit-app-region: no-drag; /* the rest of the window moves it */
+}
+
+.close:hover,
+.close:focus-visible {
+  opacity: 1;
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -8px;
+  border-radius: 12px;
+}
+
+.close svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
 /* ── Narrow and portrait windows: stacked and centred ──────────────────── */
 
 @media (max-width: 899px), (orientation: portrait) {
@@ -251,6 +290,17 @@ body.is-idle {
   .ridge-glow {
     height: 28vh;
   }
+}
+
+/* ── --style bare: only the visualizer, filling the window ─────────────── */
+
+.style-bare .now {
+  visibility: hidden;
+}
+
+.style-bare .ridge,
+.style-bare .ridge-glow {
+  height: 100vh;
 }
 
 @media (prefers-reduced-motion: reduce) {
