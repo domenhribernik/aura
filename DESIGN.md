@@ -171,6 +171,18 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
   `max(audio, breathing line)`, where breathing is
   `0.05 + 0.025 × (0.5 + 0.5 sin(2πt / 5.5 s + 3x))`. Not playing → presence
   eases to 0.7. No frames for 250 ms → audio targets drop to zero.
+- **Bars** (`--visualizer bars`): 160 bands per channel, mirrored, on whole
+  device pixels with a 30 % gap that goes away under 2px a bar. Vertical gradient as in
+  cava: colour 1 at the foot, 2 at 45 %, 3 at the tallest peak; alpha 0.92.
+- **Wave** (`--visualizer wave`): the ridge's curve mirrored around the middle of
+  its space; fill alpha 0.35, the ridge's 2px edge on both sides, and a 1px white
+  thread at 0.25 through the middle.
+- **Bare style** (`--style bare`): the visualizer takes the whole window over the
+  usual backdrop; cover, text and progress are hidden.
+- **Fixed colours** (`--colors cava|wal`): replace the cover's palette in the
+  visualizer and the backdrop wash. pywal colours are lifted by the Palette Rule.
+- **Close (×):** 48px target in the top right corner, 16px glyph, ink at 0.45,
+  full ink on hover or keyboard focus. The one on-screen control.
 - **Progress:** extrapolated from the last position while Playing; hidden when
   length or position is unknown.
 
@@ -196,6 +208,7 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 - **Do** take every colour from the cover; fall back to the owner's gradient only when the cover has none.
 - **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU.
 - **Do** keep text legible over anything: the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
-- **Don't** add on-screen controls, panels, borders or labels; aura is keys only and the song leads.
+- **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.
+- **Don't** change the default look to add a new one: new looks go behind a flag.
 - **Don't** stand in for a missing cover with a gradient tile; let the text take its place.
 - **Don't** animate CSS `filter` or `backdrop-filter` per frame; the focus pull runs once per song.

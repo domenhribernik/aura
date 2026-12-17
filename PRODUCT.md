@@ -24,7 +24,7 @@ It reads the same "now playing" signal KDE's media tab uses (MPRIS) and the same
 
 ## Operating Context
 
-Started by typing `aura` in a terminal. Runs alongside Spotify (primary), browsers and mpv. Evening use in a dim room is typical. Integrated AMD Radeon Vega GPU: effects must stay cheap. Keys only: space play/pause, ←/→ previous/next, f fullscreen, q quit.
+Started by typing `aura` in a terminal, whose place it takes until it quits. Runs alongside Spotify (primary), browsers and mpv. Evening use in a dim room is typical. Integrated AMD Radeon Vega GPU: effects must stay cheap. Keys: space play/pause, ←/→ previous/next, f fullscreen, q quit; a faint × also quits.
 
 ## Capabilities and Constraints
 
@@ -32,7 +32,8 @@ Started by typing `aura` in a terminal. Runs alongside Spotify (primary), browse
 - Audio spectrum from cava (stereo, 48 bands per channel, 60 fps).
 - Covers arrive as https (Spotify CDN) or file:// URLs, or not at all (ads, podcasts).
 - Titles are often Japanese (e.g. 須田景凪, 私以外私じゃないの); kana, kanji and Latin must all render well.
-- Not yet: synced lyrics, a compact corner mode, settings.
+- Looks are chosen by flag (`--style`, `--visualizer`, `--colors`); the original look is the default.
+- Not yet: synced lyrics, a compact corner mode, saved settings.
 
 ## Brand Commitments
 

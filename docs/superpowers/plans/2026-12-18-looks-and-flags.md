@@ -33,8 +33,8 @@
 **Produces:** `STYLES`, `VISUALIZERS`, `COLORS` as `{ name: description }`;
 `appArgs(argv) → string[]`; `parseOptions(args) → { options } | { help } | { error }`; `helpText() → string`
 
-- [ ] Tests: defaults; `--style bare` and `--style=bare`; unknown name and missing value list the choices; unknown flag; help names every look
-- [ ] Implement, run `npm test`, commit
+- [x] Tests: defaults; `--style bare` and `--style=bare`; unknown name and missing value list the choices; unknown flag; help names every look
+- [x] Implement, run `npm test`, commit
 
 ### Task 2: Visualizers, colours, bare style, ×
 
@@ -43,9 +43,9 @@
 **Produces:** each visualizer is `{ bandsPerChannel, draw(ctx, view), drawGlow(ctx, view) }`;
 `readWalColors(path) → string[]` (throws with a readable message); `paletteFromHex(string[]) → rgb[3]`
 
-- [ ] Tests: every listed visualizer is implemented; bar geometry stays inside the canvas at any width; wal parsing and failures; × is present and labelled
-- [ ] Move the ridge drawing unchanged; compare its canvas calls with d8f969c
-- [ ] Implement the rest, screenshot every combination, commit
+- [x] Tests: every listed visualizer is implemented; bar geometry stays inside the canvas at any width; wal parsing and failures; × is present and labelled
+- [x] Move the ridge drawing unchanged; compare its canvas calls with d8f969c
+- [x] Implement the rest, screenshot every combination, commit
 
 ### Task 3: Terminal swap
 
@@ -53,11 +53,11 @@
 
 **Produces:** `ancestorPids(pid, readStat) → number[]`; `hideTerminal({ auraPid, ancestors, run }) → Promise<boolean>`
 
-- [ ] Tests: ancestor walk; process names containing spaces and brackets; resolves false when D-Bus fails
-- [ ] Test live with a throwaway kitty window: quit and SIGKILL both restore it
-- [ ] Commit
+- [x] Tests: ancestor walk; process names containing spaces and brackets; resolves false when D-Bus fails
+- [x] Test live with a throwaway kitty window: quit and SIGKILL both restore it
+- [x] Commit
 
 ### Task 4: Finish
 
-- [ ] Measure fps per visualizer, with nothing else running
-- [ ] Update README, DESIGN.md, PRODUCT.md; commit
+- [x] Measure fps per visualizer, with nothing else running
+- [x] Update README, DESIGN.md, PRODUCT.md; commit
