@@ -12,15 +12,18 @@ shows up in KDE's media controls), and reads audio the same way cava does.
 ```sh
 aura                                   # takes the terminal's place until you quit
 aura --style bare --visualizer bars    # looks combine freely
-aura --keep-terminal                   # open beside the terminal instead
-aura --help                            # every option
+aura -s bare -v bars                   # the same, shorter
+aura -k                                # open beside the terminal instead
+aura -h                                # every option
 ```
 
 | Flag | Choices (first is the default) |
 |---|---|
-| `--style` | `full` cover, title and progress · `bare` only the visualizer |
-| `--visualizer` | `ridge` smooth curve · `bars` dense, like cava · `wave` mirrored ribbon |
-| `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours |
+| `-s`, `--style` | `full` cover, title and progress · `bare` only the visualizer |
+| `-v`, `--visualizer` | `ridge` smooth curve · `bars` dense, like cava · `wave` mirrored ribbon |
+| `-c`, `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours |
+
+`-k` is short for `--keep-terminal`, and `-h` for `--help`.
 
 To make a look your usual one, add an alias to `~/.zshrc`, for example
 `alias aura='aura --visualizer bars'`.

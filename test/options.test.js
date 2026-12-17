@@ -19,6 +19,15 @@ test('looks combine, with either a space or =', () => {
   );
 });
 
+test('short flags do the same as the long ones', () => {
+  assert.deepEqual(
+    parseOptions(['-s', 'bare', '-v', 'bars', '-c=cava', '-k']),
+    parseOptions(['--style', 'bare', '--visualizer', 'bars', '--colors', 'cava', '--keep-terminal']),
+  );
+  assert.deepEqual(parseOptions(['-h']), { help: true });
+  assert.equal(parseOptions(['-s', '-k']).error, '-s needs a name. Choose one of: full, bare.');
+});
+
 test('a mistyped name lists the valid ones', () => {
   assert.equal(parseOptions(['--visualizer', 'barz']).error, "unknown visualizer 'barz'. Choose one of: ridge, bars, wave.");
   assert.match(parseOptions(['--style', 'toString']).error, /Choose one of: full, bare/);
@@ -31,7 +40,7 @@ test('a flag without its value says so', () => {
 });
 
 test('unknown flags are refused', () => {
-  for (const arg of ['--styel', 'bars', '--toString', '--verbose=1']) {
+  for (const arg of ['--styel', 'bars', '--toString', 'toString', '-x', '--verbose=1']) {
     assert.match(parseOptions([arg]).error, /unknown option/, arg);
   }
 });
