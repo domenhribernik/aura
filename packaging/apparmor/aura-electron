@@ -1,0 +1,11 @@
+# AppArmor rule that lets aura's bundled Electron create the user namespaces
+# Chromium's sandbox needs on Ubuntu 24.04+ / KDE neon. Same shape as the
+# rules Ubuntu ships for VS Code, Discord, Obsidian and Slack.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile aura-electron /home/brihy/Programs/aura/node_modules/electron/dist/electron flags=(unconfined) {
+  userns,
+
+  include if exists <local/aura-electron>
+}

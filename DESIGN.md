@@ -1,0 +1,201 @@
+---
+name: aura
+description: A music visualizer window where every song repaints the room in its own cover's colours.
+colors:
+  fallback-royal-blue: "#4169E1"
+  fallback-blue-violet: "#8A2BE2"
+  fallback-orchid: "#DA70D6"
+  ink: "#FFFFFF"
+  ink-soft: "rgb(255 255 255 / 0.8)"
+  track: "rgb(255 255 255 / 0.2)"
+typography:
+  title:
+    fontFamily: "M PLUS 1 Variable, Noto Sans CJK JP, sans-serif"
+    fontSize: "clamp(2.25rem, 1rem + 3.6vw, 5.25rem)"
+    fontWeight: 800
+    lineHeight: 1.06
+    letterSpacing: "-0.02em"
+  title-empty:
+    fontFamily: "M PLUS 1 Variable, Noto Sans CJK JP, sans-serif"
+    fontSize: "clamp(2.25rem, 1rem + 3.6vw, 5.25rem)"
+    fontWeight: 300
+    lineHeight: 1.06
+    letterSpacing: "-0.02em"
+  meta:
+    fontFamily: "M PLUS 1 Variable, Noto Sans CJK JP, sans-serif"
+    fontSize: "clamp(1rem, 0.7rem + 0.9vw, 1.375rem)"
+    fontWeight: 500
+    lineHeight: 1.35
+  time:
+    fontFamily: "M PLUS 1 Variable, Noto Sans CJK JP, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    letterSpacing: "0.02em"
+    fontFeature: "tnum"
+rounded:
+  cover: "6px"
+  track: "2px"
+spacing:
+  title-to-meta: "0.5em"
+  meta-to-progress: "1.5rem"
+  progress-gap: "0.875rem"
+  ridge-below-text: "24px"
+components:
+  cover:
+    rounded: "{rounded.cover}"
+    size: "min(44vh, 34vw)"
+  progress-track:
+    backgroundColor: "{colors.track}"
+    rounded: "{rounded.track}"
+    height: "3px"
+  progress-fill:
+    backgroundColor: "{colors.ink}"
+---
+
+# aura: design system
+
+Recorded from the built window (2026-12-17), merged with the contract written
+before the build. Where they differed, the build wins and the change is noted.
+
+## Overview
+
+**North Star: The room re-tints.** Each song repaints the whole window from its
+own cover: a deepened, slowly drifting field made from the cover, the sharp
+cover and a heavy title in white ink, and a luminous ridge of sound rising from
+the bottom edge in the cover's lifted colours. No chrome, panels or borders.
+It refuses the category default of a black void with a neon bar graph.
+
+Scene: one person at a desk in a dim room in the evening, the window on a
+second screen, in a tiling tile, or fullscreen. That forces a dark, saturated,
+luminous field: deep enough to sit beside other windows at night, coloured
+enough never to read as a black void.
+
+## Colors
+
+There is no fixed theme. The cover is the palette, and the owner's cava gradient
+is the fallback.
+
+### Fallback (the owner's cava gradient)
+- **Royal Blue** (#4169E1), **Blue Violet** (#8A2BE2), **Orchid** (#DA70D6):
+  used unlifted for the ridge and backdrop when there is no cover, or under
+  1 % of the cover's pixels are colourful.
+
+### Neutral
+- **Ink** (#FFFFFF): title, progress fill.
+- **Ink Soft** (white at 80 %): artist · album, times, empty-state hint.
+- **Track** (white at 20 %): progress track.
+
+### Named Rules
+**The Backdrop Rule.** The backdrop is the cover drawn into a 64 × 64 canvas and
+stretched to cover the window (the bilinear upscale is the blur; no CSS filter
+runs per frame), scaled 1.3 and drifting. Recipe, in order: `blur(4px)
+saturate(1.6)` draw; a 30 % `color` wash of two palette pools (top-left colour
+1, bottom-right colour 3); on dark covers a `screen` of the same pools at
+`0.5 × clamp((0.25 − meanLuminance) / 0.25)`; finally `multiply` by
+rgb(97 97 97). The brightest possible pixel is 97/255, so Ink holds ≥ 6:1
+and Ink Soft ≥ 4.5:1 on every cover. *(The build added the wash and the
+dark-cover lift: cream covers read muddy grey and black covers read as a void
+without them.)*
+
+**The Palette Rule.** From a 64 × 64 draw of the cover: a pixel is colourful at
+OKLCH C ≥ 0.06 and 0.25 ≤ L ≤ 0.92; under **1 %** colourful pixels → fallback
+(3 % dropped the gold outline of a black-and-gold cover). Pixels vote into 24
+hue buckets weighted by chroma; take up to 3 hues ≥ 30° apart (derive missing
+ones at ±28°); lift each to L 0.72–0.90, C 0.08–0.20, gamut-mapped by chroma.
+Order: dominant first.
+
+**The Ridge Colour Rule.** Horizontal gradient mirrored about the centre:
+colour 1 at the bass (centre), colour 2 at 30 % out, colour 3 at the edges.
+
+## Typography
+
+One family sets kana, kanji and Latin: **M PLUS 1** (variable 100–900, self-hosted
+from `@fontsource-variable/m-plus-1`, loaded per Unicode range), fallback
+Noto Sans CJK JP. Most of the owner's music has Japanese titles; one face at
+matching weight beats a Latin face beside a mismatched system fallback.
+
+### Hierarchy
+- **Title** (800, `clamp(2.25rem, 1rem + 3.6vw, 5.25rem)`, 1.06, −0.02em):
+  `text-wrap: balance`, two lines then ellipsis. Japanese titles get
+  `lang="ja"` and `word-break: auto-phrase`, so they break between phrases.
+- **Meta** (500, `clamp(1rem, 0.7rem + 0.9vw, 1.375rem)`, 1.35): one line then
+  ellipsis; artist · album, skipping whichever is missing.
+- **Time** (500, 0.875rem, +0.02em, tabular numerals).
+- **Empty title** (300): "Nothing playing", with the hint "Play something in
+  Spotify or any media player." in Meta.
+
+## Layout
+
+**Wide (≥ 900 px and landscape).** Cover side `min(44vh, 34vw)`, left edge 9vw,
+centred at 42 % height. The text block starts 4vw right of the cover, ends 6vw
+from the right edge, and its bottom aligns with the cover's bottom: title →
+meta → progress (elapsed, track, total).
+
+**Narrow or portrait** (including half-screen tiling tiles). Cover side
+`min(62vw, 40vh)`, centred, top 9vh; text centred 2.5rem below it, width
+`min(32rem, 84vw)`.
+
+**No cover** (ads, files without art) **and nothing playing.** The cover slot is
+empty and the text block takes the cover's place, vertically centred on 42 %
+(36vh when narrow). No stand-in square. While a new cover is still loading
+the slot is kept, so the text never jumps when the cover lands.
+
+**The Ridge Ceiling Rule.** The ridge canvas is 40vh tall (28vh narrow); its
+peaks reach at most 95 % of that and never above 24px below the text block's
+bottom edge, with a floor of 30 % of the canvas. *(The contract had peaks
+passing behind the cover; live peaks hit the 14px times, so legibility won.)*
+
+## Elevation & Depth
+
+Flat field, one lifted object. The cover alone casts a shadow
+(`0 2.4vmin 6vmin rgb(0 0 0 / 0.45)`, offset plus soft blur, no border), drawn
+on the image itself so an empty slot casts nothing. Depth otherwise comes from
+the ridge's glow: the same shape at quarter resolution with `blur(3px)`,
+stretched, blended `plus-lighter` at opacity `(0.3 + 0.5 × bass) × presence`.
+
+## Shapes
+
+Cover radius 6px; progress track 3px tall, radius 2px, no knob (keys only).
+The ridge is a smooth curve through the band points (quadratic midpoints),
+closed to the bottom edge; fill alpha 0.55 at its top fading to 0.1 at the
+bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
+
+## Components
+
+- **Cover:** stacked image layers; a new cover enters with the focus pull
+  (below) over the old one, which is removed when the entrance ends. Paused:
+  `saturate(0.75) brightness(0.85)` over 400 ms. Bass: `scale(1 + 0.014 × bass)`.
+- **Ridge:** 48 bands per channel, mirrored (left treble at x = 0, bass meeting
+  in the centre, right treble at x = width). Per band: gate at 0.04, then
+  approach with attack 35 ms and release 180 ms, toward
+  `max(audio, breathing line)`, where breathing is
+  `0.05 + 0.025 × (0.5 + 0.5 sin(2πt / 5.5 s + 3x))`. Not playing → presence
+  eases to 0.7. No frames for 250 ms → audio targets drop to zero.
+- **Progress:** extrapolated from the last position while Playing; hidden when
+  length or position is unknown.
+
+### Motion
+
+The one authored moment is the song change: **the song comes into focus.**
+
+| Moment | Spec |
+|---|---|
+| New cover | `blur(18px) scale(1.06) opacity 0` → sharp, 900 ms `cubic-bezier(0.16, 1, 0.3, 1)` |
+| New title | karaoke wipe, `clip-path: inset(0 100% 0 0)` → `inset(0)`, 700 ms, same curve, 150 ms delay |
+| New meta | opacity, 400 ms ease-out, 230 ms delay |
+| Backdrop | cross-fade 1200 ms |
+| Palette | linear-light blend, 300 ms time constant (≈ 1 s) |
+| Drift | `scale(1.3)` ±2 % translate, ±1.5° rotate, 48 s alternate |
+
+`prefers-reduced-motion`: cover and title change by opacity only (400 ms), no
+cover pulse, no drift; the ridge keeps moving (it is the content) with release
+300 ms.
+
+## Do's and Don'ts
+
+- **Do** take every colour from the cover; fall back to the owner's gradient only when the cover has none.
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU.
+- **Do** keep text legible over anything: the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
+- **Don't** add on-screen controls, panels, borders or labels; aura is keys only and the song leads.
+- **Don't** stand in for a missing cover with a gradient tile; let the text take its place.
+- **Don't** animate CSS `filter` or `backdrop-filter` per frame; the focus pull runs once per song.

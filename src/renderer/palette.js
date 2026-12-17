@@ -1,0 +1,129 @@
+// The cover's colours, ready to light the curve: OKLCH hue voting, then each
+// pick lifted bright enough to read on aura's deepened backdrop (DESIGN.md).
+
+export const FALLBACK_PALETTE = [
+  [0x41, 0x69, 0xe1], // owner's cava royal blue
+  [0x8a, 0x2b, 0xe2], // blue violet
+  [0xda, 0x70, 0xd6], // orchid
+];
+
+const LIGHTNESS_FLOOR = 0.72;
+const LIGHTNESS_CEILING = 0.9;
+const CHROMA_MIN = 0.08;
+const CHROMA_MAX = 0.2;
+const COLOURFUL_CHROMA = 0.06;
+const COLOURFUL_SHARE = 0.01;
+const BUCKETS = 24;
+const MIN_HUE_GAP = 30;
+const DERIVED_HUE_STEP = 28;
+
+const toLinear = (c) => {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
+const toByte = (x) => {
+  const v = x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+  return Math.round(Math.min(1, Math.max(0, v)) * 255);
+};
+
+export function rgbToOklch([r, g, b]) {
+  const lr = toLinear(r);
+  const lg = toLinear(g);
+  const lb = toLinear(b);
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const h = (Math.atan2(B, A) * 180) / Math.PI;
+  return [L, Math.hypot(A, B), (h + 360) % 360];
+}
+
+function oklchToLinear(L, C, h) {
+  const a = C * Math.cos((h * Math.PI) / 180);
+  const b = C * Math.sin((h * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+const inGamut = (rgb) => rgb.every((v) => v >= -1e-4 && v <= 1 + 1e-4);
+
+// Keeps L and h, reduces chroma until the colour fits in sRGB.
+function oklchToRgb(L, C, h) {
+  let lo = 0;
+  let hi = C;
+  if (!inGamut(oklchToLinear(L, hi, h))) {
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(oklchToLinear(L, mid, h))) lo = mid;
+      else hi = mid;
+    }
+    hi = lo;
+  }
+  return oklchToLinear(L, hi, h).map(toByte);
+}
+
+const hueDistance = (a, b) => {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+};
+
+export function extractPalette(rgba, width, height) {
+  const weight = new Float64Array(BUCKETS);
+  const hueX = new Float64Array(BUCKETS);
+  const hueY = new Float64Array(BUCKETS);
+  const lightness = new Float64Array(BUCKETS);
+  const chroma = new Float64Array(BUCKETS);
+  let counted = 0;
+  let colourful = 0;
+
+  for (let i = 0; i < width * height; i++) {
+    if (rgba[i * 4 + 3] < 128) continue;
+    counted++;
+    const [L, C, h] = rgbToOklch([rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]]);
+    if (C < COLOURFUL_CHROMA || L < 0.25 || L > 0.92) continue;
+    colourful++;
+    const k = Math.floor(h / (360 / BUCKETS)) % BUCKETS;
+    const rad = (h * Math.PI) / 180;
+    weight[k] += C;
+    hueX[k] += Math.cos(rad) * C;
+    hueY[k] += Math.sin(rad) * C;
+    lightness[k] += L * C;
+    chroma[k] += C * C;
+  }
+
+  const share = counted === 0 ? 0 : colourful / counted;
+  if (share < COLOURFUL_SHARE) {
+    return { colors: FALLBACK_PALETTE.map((c) => [...c]), fallback: true, share };
+  }
+
+  const ranked = [...weight.keys()].filter((k) => weight[k] > 0).sort((a, b) => weight[b] - weight[a]);
+  const picks = [];
+  for (const k of ranked) {
+    const hue = ((Math.atan2(hueY[k], hueX[k]) * 180) / Math.PI + 360) % 360;
+    if (picks.some((p) => hueDistance(p.h, hue) < MIN_HUE_GAP)) continue;
+    picks.push({ L: lightness[k] / weight[k], C: chroma[k] / weight[k], h: hue });
+    if (picks.length === 3) break;
+  }
+  for (let n = 1; picks.length < 3; n++) {
+    const sign = n % 2 === 1 ? 1 : -1;
+    const base = picks[0];
+    picks.push({ ...base, h: (base.h + sign * DERIVED_HUE_STEP * Math.ceil(n / 2) + 360) % 360 });
+  }
+
+  const colors = picks.map(({ L, C, h }) =>
+    oklchToRgb(
+      Math.min(LIGHTNESS_CEILING, Math.max(LIGHTNESS_FLOOR, L)),
+      Math.min(CHROMA_MAX, Math.max(CHROMA_MIN, C)),
+      h,
+    ),
+  );
+  return { colors, fallback: false, share };
+}

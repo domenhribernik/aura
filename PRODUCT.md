@@ -1,0 +1,53 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+delegated: Electron 45 window with plain HTML/CSS/Canvas 2D (no framework). Chosen because Chromium renders canvas and blur reliably on KDE Plasma Wayland and Node was already installed; stated to the owner on 2026-12-17.
+
+## Users
+
+One person: the owner, on their own Linux desktop (KDE Plasma, Wayland, kitty terminal), listening mostly through Spotify. aura runs while they listen, on screen beside or behind their work, sometimes fullscreen. It is glanced at, rarely touched.
+
+## Product Purpose
+
+A music visualizer in the spirit of cava, in its own window: it shows what's playing (cover, title, artist, album, time) and moves with the music. Success: it looks good enough to leave open all evening, the song is readable at a glance from across the desk, and the motion feels designed, not diagnostic.
+
+## Positioning
+
+It reads the same "now playing" signal KDE's media tab uses (MPRIS) and the same audio capture cava uses, so it follows whatever player is active with no setup, and every song recolours the whole window from its own cover.
+
+## Operating Context
+
+Started by typing `aura` in a terminal. Runs alongside Spotify (primary), browsers and mpv. Evening use in a dim room is typical. Integrated AMD Radeon Vega GPU: effects must stay cheap. Keys only: space play/pause, ←/→ previous/next, f fullscreen, q quit.
+
+## Capabilities and Constraints
+
+- Follows the most recently started playing MPRIS player; falls back to the most recent paused one.
+- Audio spectrum from cava (stereo, 48 bands per channel, 60 fps).
+- Covers arrive as https (Spotify CDN) or file:// URLs, or not at all (ads, podcasts).
+- Titles are often Japanese (e.g. 須田景凪, 私以外私じゃないの); kana, kanji and Latin must all render well.
+- Not yet: synced lyrics, a compact corner mode, settings.
+
+## Brand Commitments
+
+- Name: aura (lowercase).
+- The owner's cava gradient is part of their taste and is aura's fallback palette: #4169E1 → #8A2BE2 → #DA70D6.
+- Pinned composition (owner-approved): blurred, darkened cover backdrop filling the window; sharp square cover; large title in a clean typeface; artist · album beneath; thin progress line with time; smooth mirrored spectrum curve coloured from the cover; bass makes it glow brighter and the cover breathe; ≈1 s cross-fade on song change; calm breathing line when paused; quiet "Nothing playing" state.
+
+## Evidence on Hand
+
+Real content arrives live from the owner's player; no stored assets. Test fixtures in `test/fixtures/` use a real Spotify cover URL.
+
+## Product Principles
+
+1. The song leads: cover and title are the loudest things on screen; everything else recedes.
+2. Ambient first: nothing blinks, nothing demands attention, nothing needs a click.
+3. Every song brings its own colour; the owner's gradient is the fallback, never a theme on top.
+4. Smooth over busy: motion flows; jitter is a bug.
+5. Cheap on the GPU: a visualizer that drops frames has failed at its one job.

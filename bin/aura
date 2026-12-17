@@ -1,0 +1,15 @@
+#!/bin/sh
+# aura launcher. bin/aura is usually reached through a symlink in ~/.local/bin,
+# so resolve the real path first, then run the bundled Electron directly (the
+# AppArmor rule in packaging/apparmor names that exact binary).
+self=$(readlink -f "$0")
+repo=$(dirname "$(dirname "$self")")
+
+# Chromium logs harmless Wayland colour-management errors on KDE; keep the
+# terminal quiet unless --verbose asks for everything.
+quiet=--log-level=3
+for arg in "$@"; do
+  [ "$arg" = --verbose ] && quiet=
+done
+
+exec "$repo/node_modules/electron/dist/electron" --ozone-platform-hint=auto $quiet "$repo" "$@"

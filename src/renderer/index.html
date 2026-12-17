@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; font-src 'self'"
+    />
+    <title>aura</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="is-empty">
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+    <canvas class="ridge-glow" id="ridge-glow" aria-hidden="true"></canvas>
+    <canvas class="ridge" id="ridge" aria-hidden="true"></canvas>
+
+    <main class="now">
+      <figure class="cover" id="cover"></figure>
+      <div class="text">
+        <h1 class="title" id="title" aria-live="polite">Nothing playing</h1>
+        <p class="meta" id="meta" aria-live="polite">Play something in Spotify or any media player.</p>
+        <div class="progress" id="progress">
+          <span class="time" id="elapsed"></span>
+          <div class="track"><div class="fill" id="fill"></div></div>
+          <span class="time" id="total"></span>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
