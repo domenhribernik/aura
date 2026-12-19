@@ -39,16 +39,16 @@ test('short flags do the same as the long ones', () => {
     parseOptions(['--style', 'bare', '--colors', 'cava', '--keep-terminal']),
   );
   assert.deepEqual(parseOptions(['-h']), { help: true });
-  assert.equal(parseOptions(['-s', '-k']).error, '-s needs a name. Choose one of: full, bare, synthwave, tokyo, vinyl.');
+  assert.equal(parseOptions(['-s', '-k']).error, '-s needs a name. Choose one of: full, bare, fireplace, synthwave, tokyo, vinyl.');
 });
 
 test('a mistyped name lists the valid ones', () => {
-  assert.equal(parseOptions(['--colors', 'neom']).error, "unknown colors 'neom'. Choose one of: cava, cover, neon, wal.");
+  assert.equal(parseOptions(['--colors', 'neom']).error, "unknown colors 'neom'. Choose one of: cava, christmas, cover, neon, wal.");
   assert.match(parseOptions(['--style', 'toString']).error, /Choose one of: full, bare/);
 });
 
 test('a flag without its value says so', () => {
-  assert.equal(parseOptions(['--style']).error, '--style needs a name. Choose one of: full, bare, synthwave, tokyo, vinyl.');
+  assert.equal(parseOptions(['--style']).error, '--style needs a name. Choose one of: full, bare, fireplace, synthwave, tokyo, vinyl.');
   assert.match(parseOptions(['--style', '--fps']).error, /--style needs a name/);
   assert.match(parseOptions(['--size']).error, /--size needs a value/);
 });

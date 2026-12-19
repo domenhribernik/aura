@@ -191,6 +191,11 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
   bass at the two sides, treble at the top and bottom, smoothed until it has no corners.
   A kick (or 1.3 s without one) sends out a copy that spreads for 5.2 s, easing into a
   circle and fading from colour 1 to 3.
+- **Lights** (`fireplace`): a curtain of fairy lights on the chimney breast, 24 wires a side,
+  one a band, bass beside the picture and treble at the ends, left channel on the left. Each
+  wire lights from the mantel up, so the lit tops draw one wave across the wall (rise 25 ms,
+  fall 260 ms on top of the engine's, neighbours blended twice). Colour 1 at the bass to
+  colour 3 at the ends; unlit bulbs keep 3.5 %. The bulbs light the bricks behind them.
 - **Close (×):** 48px target in the top right corner, 16px glyph, ink at 0.45,
   full ink on hover or keyboard focus. The one on-screen control.
 - **Progress:** extrapolated from the last position while Playing; hidden when
@@ -283,6 +288,41 @@ A tabletop from above with one record on it, and nothing else. It brings `ripple
   bare platter, the arm at rest.
 - **Reduced motion:** records cross-fade in place and turn at a quarter of the speed.
 
+### The fireplace scene (`--style fireplace`)
+
+A brick hearth in a dark room on a winter evening, seen from the front. It brings `lights` and
+the `christmas` colours: candlelight #FFCF8F, amber #FFB270 and ember #FF9A78. *(Two drawn
+versions were turned down, one as too cartoonish and the pastel one as uglier still; the owner
+asked for real brick, a hyper-realistic fire with sparks, a few Christmas things and a
+visualizer that is not the fire, 2026-12-19.)*
+
+- **The Photograph Rule.** A frame should pass for a still from a film. The room is not drawn
+  but path-traced from real materials (`tools/fireplace`); whatever is added live (fire,
+  flames, bulbs, embers) is added as light, before the film curve, never as a shape on top.
+- **The room comes in layers of light:** the fire's left and right, the candles and the little
+  lights, the curtain, the night from a window. The shader mixes them as bright as each is at
+  that moment, so the fire lights real brick. Warm and dim; the night is the only cool thing.
+- **The fire** never goes out: banked when paused or with nothing playing, full when playing,
+  a little higher with loudness. The music is in the curtain, not in the flames.
+- **Christmas, but not cluttered:** a fir garland with steady tiny lights, cones and baubles,
+  two knitted stockings, two candles, a lantern. No tree.
+- **The Candle Rule.** The two candles are the progress bar: tall at 0:00, low at the end.
+  Only the two times are written down.
+- **The cover** is a print in a walnut frame leaning on the bricks. It takes the room's light,
+  but only a quarter of its tint, so its colours stay its own. Without one a wreath hangs there.
+- **`-c`** colours the curtain and what it lights. Fire, candles and room stay as they are.
+- **The words** lie on the dark boards below the hearth, white, ≥ 4.5:1 at the fire's brightest.
+- **Song change:** about 900 embers burst out of the fire and fly up past the mantel. After
+  800 ms they are thickest, and only then does the old cover burn away from the new one
+  (1.3 s, from below, with a glowing edge) and do the words change; the candles grow back.
+- **Windows of any shape:** at least 0.92 of a window height is shown across. A narrow window
+  has fewer wires that share all the bands, a larger picture and larger words. Past what was
+  rendered, the room fades into the dark.
+- **Reduced motion:** a slower fire, no burst; cover and words cross-fade.
+- **How it stays cheap:** the light of the room was worked out once, by Blender. A frame is the
+  fire's simulation, one full-window pass and the bulbs. Without WebGL 2 the window falls back
+  to the `full` look.
+
 ### Motion
 
 The one authored moment is the song change: **the song comes into focus.**
@@ -302,8 +342,8 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 
 ## Do's and Don'ts
 
-- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave and tokyo styles); fall back to the owner's gradient only when the cover has none.
-- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %).
+- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo and fireplace styles); fall back to the owner's gradient only when the cover has none.
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %).
 - **Do** keep text legible over anything: the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.
 - **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).

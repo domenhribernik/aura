@@ -15,19 +15,20 @@ aura -s bare                           # only the visualizer
 aura -s synthwave                      # the cover as a neon sunset
 aura -s tokyo                          # a getaway through Tokyo at night
 aura -s vinyl                          # a record on a table, one for each song
+aura -s fireplace                      # a brick hearth at Christmas, the cover on the mantel
 aura -k                                # open beside the terminal instead
 aura -h                                # every option
 ```
 
 | Flag | Choices |
 |---|---|
-| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display · `vinyl` a record player from above, the cover on the label |
-| `-c`, `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours · `neon` pink, violet, cyan |
+| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display · `vinyl` a record player from above, the cover on the label · `fireplace` a fire in a brick hearth at Christmas, the cover on the mantel |
+| `-c`, `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours · `neon` pink, violet, cyan · `christmas` candlelight, amber, ember |
 
 Every style has a visualizer made for it: the smooth curve in `full` and `bare`, a
 wireframe landscape in `synthwave`, the city skyline in `tokyo`, rings around the record
-in `vinyl`. The colours go with any of them: `synthwave` and `tokyo` start in `neon`, the
-others in `cover`, and `-c` changes that. `aura -s synthwave -c cover` is a sunset in each
+in `vinyl`, a curtain of fairy lights in `fireplace`. The colours go with any of them: `synthwave` and `tokyo` start in `neon`,
+`fireplace` in `christmas`, the others in `cover`, and `-c` changes that. `aura -s synthwave -c cover` is a sunset in each
 song's colours.
 
 `-k` is short for `--keep-terminal`, and `-h` for `--help`.
@@ -109,6 +110,9 @@ Each file has a default export with an `about` line for the help, and:
   and `drawGlow(...)`. What is in `view` is listed in `src/renderer/visualizer.js`.
   `styles/full/ridge.js` is a short example, and any style can import it.
 - **Colours:** `palette()`, returning three `[r, g, b]` colours, bass first.
+
+The room in `fireplace` was rendered with Blender. `tools/fireplace/README.md` says how to do
+that again, and lists the free textures and models it uses.
 
 Helpers for drawing and colour are in `src/renderer/` (`paint.js`, `palette.js`,
 `motion.js`, `curve.js`, `cover.js`). A folder in `colors/` is
