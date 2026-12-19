@@ -54,19 +54,22 @@ const view = createNowPlayingView(document, {
 // that hides the text gives them the whole canvas.
 const text = document.querySelector('.text');
 const RIDGE_GAP_PX = 24;
-const updateCeiling = () =>
+const arrange = () => {
+  visualizer.setFocus(scene.focus?.() ?? null);
   visualizer.setCeiling(
     text.checkVisibility({ visibilityProperty: true })
       ? text.getBoundingClientRect().bottom + RIDGE_GAP_PX
       : 0,
   );
-new ResizeObserver(updateCeiling).observe(text);
-addEventListener('resize', updateCeiling);
+};
+arrange(); // before the first frame
+new ResizeObserver(arrange).observe(text);
+addEventListener('resize', arrange);
 
 window.aura.onNowPlaying((np) => {
   view.update(np);
   visualizer.setPlaying(np?.status === 'Playing');
-  requestAnimationFrame(updateCeiling);
+  requestAnimationFrame(arrange);
 });
 const debug = params.has('debug');
 let debugFrames = 0;

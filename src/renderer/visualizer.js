@@ -10,6 +10,8 @@
 //   dt           ms since the last frame
 //   kick         true on the frame a bass hit lands
 //   horizon      device px from the top where the style puts its horizon, or null
+//   focus        { x, y, r } in device px on the canvas: the round thing the style
+//                puts in the middle of things, or null
 //   calm         true when the desktop asks for reduced motion
 // draw() clears and paints the sharp canvas. drawGlow() paints the same shape on a
 // small canvas (gw × gh) that the engine has cleared, and blurs and stretches.
@@ -49,6 +51,7 @@ export function createVisualizer(canvas, glowCanvas, look, { horizon = null, red
   let shown = FALLBACK_PALETTE;
   let last = null;
   let ceiling = 0; // CSS px from the top the peaks must stay below
+  let focus = null; // in CSS px of the window
 
   function resize() {
     const dpr = window.devicePixelRatio || 1;
@@ -82,6 +85,11 @@ export function createVisualizer(canvas, glowCanvas, look, { horizon = null, red
       dt,
       kick,
       horizon: horizon === null ? null : Math.round(horizon * window.innerHeight * dpr),
+      focus: focus && {
+        x: (focus.x - canvas.offsetLeft) * dpr,
+        y: (focus.y - canvas.offsetTop) * dpr,
+        r: focus.r * dpr,
+      },
       calm: reducedMotion,
     };
     look.draw(ctx, view);
@@ -110,6 +118,10 @@ export function createVisualizer(canvas, glowCanvas, look, { horizon = null, red
 
     setCeiling(cssPx) {
       ceiling = cssPx;
+    },
+
+    setFocus(circle) {
+      focus = circle;
     },
 
     setPlaying(value) {

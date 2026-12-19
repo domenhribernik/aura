@@ -1,0 +1,121 @@
+/* One record on a table, its title underneath. .cover is the record's box; the
+   platter, the arm and everything else are placed around it by index.js. */
+
+.style-vinyl {
+  --r: min(28.5vh, 37vw);
+  --centre: 41.5vh;
+}
+
+.style-vinyl .backdrop {
+  transform: none;
+  animation: none;
+}
+
+.style-vinyl .cover {
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  left: calc(50% - var(--r));
+  top: calc(var(--centre) - var(--r));
+  margin: 0;
+  border-radius: 0;
+  opacity: 1;
+  filter: none;
+}
+
+.style-vinyl .cover > * {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.style-vinyl .record,
+.style-vinyl .record > *,
+.style-vinyl .record canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Away from the light. */
+.style-vinyl .shadow {
+  inset: -10% -16% -22%;
+  width: 132%;
+  height: 132%;
+}
+
+.style-vinyl .record .shadow {
+  inset: -16%;
+}
+
+.style-vinyl .label,
+.style-vinyl .arm {
+  will-change: transform;
+}
+
+/* The words: underneath, quieter than the record. */
+.style-vinyl .text {
+  left: 50%;
+  right: auto;
+  top: calc(var(--centre) + var(--r) + 6.2vh);
+  bottom: auto;
+  width: min(46rem, 84vw);
+  margin-left: 0;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.style-vinyl .title {
+  font-size: clamp(1.125rem, 4.6vh, 3rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+}
+
+.style-vinyl.is-empty .title {
+  font-weight: 300;
+}
+
+.style-vinyl .meta {
+  margin-top: 0.35em;
+  font-size: clamp(0.8125rem, 2.1vh, 1.25rem);
+}
+
+/* The arm shows how far the song is; only the times are written down. */
+.style-vinyl .progress {
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.3vh;
+}
+
+.style-vinyl .time {
+  font-size: clamp(0.75rem, 1.7vh, 1rem);
+  min-width: 0;
+}
+
+.style-vinyl .track {
+  flex: none;
+  width: 0.75rem;
+  height: 1px;
+  background: var(--ink-2);
+}
+
+.style-vinyl .fill {
+  display: none;
+}
+
+/* The rings run out over the whole table, but part around the words. */
+.style-vinyl .ridge,
+.style-vinyl .ridge-glow {
+  height: 100vh;
+  mask-image: radial-gradient(
+    min(26rem, 46vw) 15vh at 50% calc(var(--centre) + var(--r) + 15vh),
+    rgb(0 0 0 / 0.12) 55%,
+    #000
+  );
+}
+
+@media (max-height: 420px) {
+  .style-vinyl .title {
+    -webkit-line-clamp: 1;
+  }
+}

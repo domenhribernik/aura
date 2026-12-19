@@ -187,6 +187,10 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
   the middle, left channel on the left. Windows light from the street up in whole
   floors, colour 1 at the foot to colour 3 at the top; 13 % of their light is always
   on. Tokyo Tower in the centre climbs with the bass and is always orange.
+- **Ripple** (`vinyl`): 24 bands per channel bent into one closed line,
+  bass at the two sides, treble at the top and bottom, smoothed until it has no corners.
+  A kick (or 1.3 s without one) sends out a copy that spreads for 5.2 s, easing into a
+  circle and fading from colour 1 to 3.
 - **Close (×):** 48px target in the top right corner, 16px glyph, ink at 0.45,
   full ink on hover or keyboard focus. The one on-screen control.
 - **Progress:** extrapolated from the last position while Playing; hidden when
@@ -256,6 +260,29 @@ samples over 16 frames; each frame only lights it. Only the car ahead is marched
 in the small part of the window it covers. Without WebGL 2 the window falls back to
 the `full` look.
 
+### The vinyl scene (`--style vinyl`)
+
+A tabletop from above with one record on it, and nothing else. It brings `ripple` and
+`cover`. *(The owner asked for simple and minimal: tokyo has too much going on,
+2026-12-19.)* There is no case around the platter: the table is the deck.
+
+- **The table** is matte, in colour 1's hue: L 0.5 under the lamp to 0.27 far from it,
+  C about 0.06, with a fine grain. Never lighter, so white words stay legible.
+- **The record** is `min(28.5vh, 37vw)` in radius, centred at 41.5 %. The cover is its
+  label, 43 % across (a real one is a third; the cover has to be recognised). Without a
+  cover the label is two halves in the song's colours.
+- **One lamp**, top left. The two fans of light on the grooves stay still and only the
+  label turns, as on a real record.
+- **The Arm Rule.** The arm is the progress bar: first groove at 0:00, last groove at
+  the end. Only the two times are written down.
+- **Speed:** a turn takes 5.4 s, a third of 33⅓ rpm, so it is calm to sit beside.
+- **Song change:** the arm lifts and swings clear, the record is carried off to the left
+  (650 ms), the next is set down (950 ms), and the arm lowers. It waits for its cover.
+  Every new title is another record, even from the same album.
+- **Paused:** the record slows to a stop and the arm lifts off it. **Nothing playing:** the
+  bare platter, the arm at rest.
+- **Reduced motion:** records cross-fade in place and turn at a quarter of the speed.
+
 ### Motion
 
 The one authored moment is the song change: **the song comes into focus.**
@@ -276,7 +303,7 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 ## Do's and Don'ts
 
 - **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave and tokyo styles); fall back to the owner's gradient only when the cover has none.
-- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile.
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %).
 - **Do** keep text legible over anything: the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.
 - **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).

@@ -14,24 +14,26 @@ aura                                   # takes the terminal's place until you qu
 aura -s bare                           # only the visualizer
 aura -s synthwave                      # the cover as a neon sunset
 aura -s tokyo                          # a getaway through Tokyo at night
+aura -s vinyl                          # a record on a table, one for each song
 aura -k                                # open beside the terminal instead
 aura -h                                # every option
 ```
 
 | Flag | Choices |
 |---|---|
-| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display |
+| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display · `vinyl` a record player from above, the cover on the label |
 | `-c`, `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours · `neon` pink, violet, cyan |
 
 Every style has a visualizer made for it: the smooth curve in `full` and `bare`, a
-wireframe landscape in `synthwave`, the city skyline in `tokyo`. The colours go with any of them: `synthwave` and `tokyo` start in `neon`, the
+wireframe landscape in `synthwave`, the city skyline in `tokyo`, rings around the record
+in `vinyl`. The colours go with any of them: `synthwave` and `tokyo` start in `neon`, the
 others in `cover`, and `-c` changes that. `aura -s synthwave -c cover` is a sunset in each
 song's colours.
 
 `-k` is short for `--keep-terminal`, and `-h` for `--help`.
 
 To make a look your usual one, add an alias to `~/.zshrc`, for example
-`alias aura='aura -s synthwave'`.
+`alias aura='aura -s vinyl'`.
 
 | Key | Does |
 |---|---|
@@ -97,9 +99,11 @@ Each file has a default export with an `about` line for the help, and:
   each song (`image` is null without a cover), `frame` on every frame. Draw in
   `stage.scene`, `stage.cover` and `stage.backdrop`: they always stay behind the
   ×. A scene that draws the words itself can add `song({ title, meta, playing,
-  empty })` and `time({ elapsed, total, done })` (null when unknown), and one that
+  empty, artPending })` and `time({ elapsed, total, done })` (null when unknown), and one that
   places the visualizer itself finds its canvases in `stage.spectrum` and
   `stage.spectrumGlow`; `tokyo` does both. Add `horizon` (0 to 1) if the visualizer should stand on a line.
+  Add `focus()`, returning `{ x, y, r }` in window pixels, if the visualizer runs around
+  something in the scene.
   `bare` is the shortest example; `synthwave` draws everything itself.
 - **Visualizer:** an object the style imports, with `bandsPerChannel`, `draw(ctx, view)`
   and `drawGlow(...)`. What is in `view` is listed in `src/renderer/visualizer.js`.

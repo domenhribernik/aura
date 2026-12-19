@@ -66,7 +66,13 @@ export function createNowPlayingView(root, { scene, onPalette, fixedPalette = nu
 
   // For a scene that draws the words itself.
   function tellScene(next) {
-    scene.song?.({ title: shownTitle, meta: shownMeta, playing: next?.status === 'Playing', empty: !next });
+    scene.song?.({
+      title: shownTitle,
+      meta: shownMeta,
+      playing: next?.status === 'Playing',
+      empty: !next,
+      artPending: Boolean(next?.artPending), // its cover is still loading
+    });
   }
 
   function paletteOf(image) {
