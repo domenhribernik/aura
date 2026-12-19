@@ -1,4 +1,4 @@
-// The few WebGL 2 helpers the scene needs.
+// The few WebGL 2 helpers the lit scenes need.
 
 const FULLSCREEN = `#version 300 es
 out vec2 vAt;

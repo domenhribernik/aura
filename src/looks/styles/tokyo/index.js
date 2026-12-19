@@ -11,7 +11,7 @@ import { HORIZON, cabin } from './cabin.js';
 import skyline from './skyline.js';
 import { COUPE_FRAGMENT, COUPE_VERTEX } from './coupe.glsl.js';
 import { createDrive, lampsAhead, sweep } from './drive.js';
-import { program, target, texture, upload } from './gl.js';
+import { program, target, texture, upload } from '../../../renderer/gl.js';
 import { BAKE_FRAGMENT, INK_FRAGMENT, LIGHT_FRAGMENT, SAMPLES } from './interior.glsl.js';
 import { SIGN_TEXT, lightOf, loadFonts, paintCharm, paintDials, paintGantry, paintPicture, paintPictures, paintSky } from './paint.js';
 import { BELOW, SPRITE_FRAGMENT, SPRITE_VERTEX, STREET_FRAGMENT } from './street.glsl.js';
