@@ -1,9 +1,9 @@
 // Grid: a wireframe landscape rolling toward you. The spectrum rises at the
 // horizon as mountains, left channel on the left, and every moment of it then
 // travels to the front edge, so the last few seconds drive past.
-import { mixRgb } from '../../renderer/motion.js';
-import { dusk } from '../../renderer/palette.js';
-import { WHITE, css } from '../../renderer/paint.js';
+import { mixRgb } from '../../../renderer/motion.js';
+import { dusk } from '../../../renderer/palette.js';
+import { WHITE, css } from '../../../renderer/paint.js';
 
 export const FAR = 13; // depth of the horizon row; the bottom edge is depth 1
 const ROW_GAP = 0.5;
@@ -76,10 +76,9 @@ export function createTerrain() {
 }
 
 // Where the land sits on the canvas. x() and y() are in device px.
-export function createCamera({ w, h, maxH, dpr, horizon }) {
-  const line = horizon ?? h - maxH * 0.52;
+export function createCamera({ w, h, dpr, horizon: line }) {
   const floor = h - line;
-  const peak = horizon === null ? maxH * 0.34 : h * 0.23;
+  const peak = h * 0.23;
   const gap = Math.max(w / 84, 13 * dpr); // between columns at the horizon
   return {
     line,
@@ -96,8 +95,6 @@ export function createCamera({ w, h, maxH, dpr, horizon }) {
 const terrain = createTerrain();
 
 export default {
-  about: 'a wireframe landscape rolling toward you',
-  ground: true,
   bandsPerChannel: 48,
 
   draw(ctx, view) {

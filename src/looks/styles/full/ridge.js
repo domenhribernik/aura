@@ -1,13 +1,12 @@
 // The ridge: a smooth, mirrored spectrum rising from the bottom edge.
-import { mixRgb } from '../../renderer/motion.js';
-import { curvePoints, curveY } from '../../renderer/curve.js';
-import { WHITE, mirroredGradient, trace } from '../../renderer/paint.js';
+import { mixRgb } from '../../../renderer/motion.js';
+import { curvePoints, curveY } from '../../../renderer/curve.js';
+import { WHITE, mirroredGradient, trace } from '../../../renderer/paint.js';
 
 const points = ({ left, right, w, h, maxH }) =>
   curvePoints(left, right, w).map(([x, v]) => [x, curveY(v, h, maxH)]);
 
 export default {
-  about: 'a smooth, glowing curve',
   bandsPerChannel: 48,
 
   draw(ctx, view) {

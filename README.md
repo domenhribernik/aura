@@ -11,8 +11,7 @@ shows up in KDE's media controls), and reads audio the same way cava does.
 
 ```sh
 aura                                   # takes the terminal's place until you quit
-aura --style bare --visualizer bars    # looks combine freely
-aura -s bare -v bars                   # the same, shorter
+aura -s bare                           # only the visualizer
 aura -s synthwave                      # the cover as a neon sunset
 aura -s tokyo                          # a getaway through Tokyo at night
 aura -k                                # open beside the terminal instead
@@ -22,17 +21,17 @@ aura -h                                # every option
 | Flag | Choices |
 |---|---|
 | `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display |
-| `-v`, `--visualizer` | `ridge` smooth curve · `bars` dense, like cava · `wave` mirrored ribbon · `grid` wireframe landscape · `skyline` Tokyo, lit floor by floor |
 | `-c`, `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours · `neon` pink, violet, cyan |
 
-A style brings its own visualizer and colours: `ridge` and `cover` for `full` and
-`bare`, `grid` and `neon` for `synthwave`, `skyline` and `neon` for `tokyo`. Type `-v` or `-c` to change either, for
-example `aura -s synthwave -c cover` for a sunset in each song's colours.
+Every style has a visualizer made for it: the smooth curve in `full` and `bare`, a
+wireframe landscape in `synthwave`, the city skyline in `tokyo`. The colours go with any of them: `synthwave` and `tokyo` start in `neon`, the
+others in `cover`, and `-c` changes that. `aura -s synthwave -c cover` is a sunset in each
+song's colours.
 
 `-k` is short for `--keep-terminal`, and `-h` for `--help`.
 
 To make a look your usual one, add an alias to `~/.zshrc`, for example
-`alias aura='aura --visualizer bars'`.
+`alias aura='aura -s synthwave'`.
 
 | Key | Does |
 |---|---|
@@ -87,14 +86,13 @@ and a check at launch that says what is missing. Nothing else has to change.
 src/looks/
   styles/<name>/index.js      a scene: what the window looks like
   styles/<name>/style.css     its layout; every rule starts with .style-<name>
-  visualizers/<name>.js       what the music looks like
+  styles/<name>/<any>.js      its visualizer, and whatever else it needs
   colors/<name>.js            three colours
 ```
 
 Each file has a default export with an `about` line for the help, and:
 
-- **Style:** `visualizer` and `colors`, the names of the two it comes with
-  (`-v` and `-c` replace them), and `createScene(stage)`, which returns
+- **Style:** `visualizer` (below), `colors`, the name of the ones it starts in, and `createScene(stage)`, which returns
   `{ show(image, palette), frame(now, { bass, treble, kick }) }`. `show` runs for
   each song (`image` is null without a cover), `frame` on every frame. Draw in
   `stage.scene`, `stage.cover` and `stage.backdrop`: they always stay behind the
@@ -103,15 +101,14 @@ Each file has a default export with an `about` line for the help, and:
   places the visualizer itself finds its canvases in `stage.spectrum` and
   `stage.spectrumGlow`; `tokyo` does both. Add `horizon` (0 to 1) if the visualizer should stand on a line.
   `bare` is the shortest example; `synthwave` draws everything itself.
-- **Visualizer:** `bandsPerChannel`, `draw(ctx, view)` and `drawGlow(...)`. What
-  is in `view` is listed in `src/renderer/visualizer.js`. Add `ground: true` if it
-  paints a landscape of its own, so styles leave theirs out. `bars.js` is a short
-  example.
+- **Visualizer:** an object the style imports, with `bandsPerChannel`, `draw(ctx, view)`
+  and `drawGlow(...)`. What is in `view` is listed in `src/renderer/visualizer.js`.
+  `styles/full/ridge.js` is a short example, and any style can import it.
 - **Colours:** `palette()`, returning three `[r, g, b]` colours, bass first.
 
 Helpers for drawing and colour are in `src/renderer/` (`paint.js`, `palette.js`,
-`motion.js`, `curve.js`, `cover.js`). A folder in `visualizers/` or `colors/` is
-ignored, so a look's own helpers can live in one.
+`motion.js`, `curve.js`, `cover.js`). A folder in `colors/` is
+ignored, so helpers can live in one.
 
 ## How it works
 
@@ -124,6 +121,5 @@ ignored, so a look's own helpers can live in one.
 - `src/main/looks.js` finds the looks; `options.js` reads the flags.
 - `src/main/terminal.js` loads `kwin/swallow.js` into KWin, which swaps the
   terminal and aura.
-- `src/renderer/` draws the window. `app.js` loads the chosen style and
-  visualizer, `nowplaying.js` does the text, progress and palette, and
+- `src/renderer/` draws the window. `app.js` loads the chosen style, `nowplaying.js` does the text, progress and palette, and
   `visualizer.js` the smoothing and glow.

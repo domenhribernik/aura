@@ -3,14 +3,14 @@
 // the window's height, until the window is narrower than it is tall: then the
 // scene is sized by the width instead, so nothing is cropped, and the height to
 // spare becomes more sky and more dashboard.
-export const HORIZON = 0.4; // where visualizers with a landscape put it, from the top
+export const HORIZON = 0.4; // how far down the window it is
 export const FOCAL = 0.9;
 export const DASH = -0.235; // height of the dashboard's near edge
 export const GLASS = 0.982; // depth of the display and the dials
 const NARROW = 1.2; // width / height at which the width takes over
 const BROW = -0.262; // the display starts right under the dashboard's lip
 const CONTROLS = 0.062; // the row of knobs and buttons along the bottom
-const CITY = 0.62; // the tallest the visualizer may stand
+const CITY = 0.62; // the tallest the skyline may stand
 
 const mix = (a, b, t) => a + (b - a) * t;
 const smoothstep = (a, b, v) => {

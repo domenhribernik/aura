@@ -3,6 +3,7 @@
 // Where everything sits is in style.css.
 import { css } from '../../../renderer/paint.js';
 import { crossfadeIn } from '../../../renderer/cover.js';
+import grid from './grid.js';
 import { createStars, paintSky } from './sky.js';
 import { paintReflection, paintSun, sunlight } from './sun.js';
 
@@ -15,7 +16,7 @@ const HORIZON = 0.6;
 
 const make = (tag, className) => Object.assign(document.createElement(tag), { className });
 
-function createScene({ backdrop, scene, cover, visualizer, reducedMotion }) {
+function createScene({ backdrop, scene, cover, reducedMotion }) {
   const starfield = make('canvas', 'stars');
   const reflections = make('div', 'reflection');
   scene.append(starfield, reflections);
@@ -23,7 +24,6 @@ function createScene({ backdrop, scene, cover, visualizer, reducedMotion }) {
   const halo = make('canvas', 'halo');
   const sun = make('div', 'sun');
   cover.append(halo, sun); // the cover's box is the sky's window: it clips at the horizon
-  const floorLines = !visualizer.ground;
 
   let shown = null; // { image, palette, sky, disc, mirror }
 
@@ -41,7 +41,6 @@ function createScene({ backdrop, scene, cover, visualizer, reducedMotion }) {
       horizon: HORIZON,
       sun: { x: px(innerWidth / 2), y: px(sun.offsetTop + size / 2), r: px(size / 2) },
       dpr: window.devicePixelRatio || 1,
-      floorLines,
     });
     sizeTo(disc, size, size);
     paintSun(disc, image, palette);
@@ -137,7 +136,7 @@ function createScene({ backdrop, scene, cover, visualizer, reducedMotion }) {
 
 export default {
   about: 'the cover as a setting sun',
-  visualizer: 'grid',
+  visualizer: grid,
   colors: 'neon',
   horizon: HORIZON,
   createScene,

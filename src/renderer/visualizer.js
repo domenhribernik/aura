@@ -1,6 +1,6 @@
 // The visualizer engine: smooths cava's bands, blends the palette and runs the
 // glow that swells on the kick. What it looks like is up
-// to the visualizer, in src/looks/visualizers/. Each draws one frame from a `view`:
+// to the style's own visualizer, which draws one frame from a `view`:
 //   canvas       the sharp canvas, for a glow made from the finished picture
 //   left, right  smoothed bands, bass → treble, 0..1
 //   w, h, maxH   canvas size and the tallest a peak may be, in device px

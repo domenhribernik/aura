@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLS, FAR, createCamera, createTerrain } from '../src/looks/visualizers/grid.js';
+import { COLS, FAR, createCamera, createTerrain } from '../src/looks/styles/synthwave/grid.js';
 
 const loud = new Float32Array(48).fill(0.8);
 const quiet = new Float32Array(48);
@@ -49,7 +49,7 @@ test('the land flattens within five seconds of a pause', () => {
 
 test('nothing on the ground rises above the horizon line, at any size', () => {
   for (const [w, h] of [[480, 320], [953, 1036], [1920, 1080], [3840, 2160]]) {
-    const cam = createCamera({ w, h, maxH: h * 0.95, dpr: 1, horizon: h * 0.6 });
+    const cam = createCamera({ w, h, dpr: 1, horizon: h * 0.6 });
     for (let z = FAR; z > 0.5; z -= 0.5) {
       assert.ok(cam.y(0, z) > cam.line);
       const edge = Math.abs(cam.x(cam.reach(z), z) - w / 2);

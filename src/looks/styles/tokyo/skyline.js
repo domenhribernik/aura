@@ -1,8 +1,8 @@
 // Skyline: a night city lit floor by floor. Each building answers to its own
 // band, bass in the middle, and Tokyo Tower in the centre climbs with the kick.
-import { mixRgb } from '../../renderer/motion.js';
-import { dusk } from '../../renderer/palette.js';
-import { WHITE, css } from '../../renderer/paint.js';
+import { mixRgb } from '../../../renderer/motion.js';
+import { dusk } from '../../../renderer/palette.js';
+import { WHITE, css } from '../../../renderer/paint.js';
 
 const TOWER_LIGHT = [255, 122, 48];
 const BEACON = [255, 60, 50];
@@ -128,7 +128,6 @@ const bandAt = (values, across) => {
 };
 
 export default {
-  about: 'Tokyo at night, lit floor by floor',
   bandsPerChannel: 48,
 
   draw(ctx, view) {

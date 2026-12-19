@@ -14,19 +14,13 @@ const KINDS = {
     folder: 'styles/',
     file: (entry) => (entry.isDirectory() ? `${entry.name}/index.js` : null),
     problem: ({ visualizer, colors, createScene, horizon }, found, url) => {
-      if (!Object.hasOwn(found.visualizer, visualizer ?? '')) return `there is no visualizer '${visualizer}'`;
+      if (!visualizer) return 'visualizer is missing';
+      if (!(visualizer.bandsPerChannel > 0)) return "its visualizer's bandsPerChannel is missing";
+      if (!isFunction(visualizer.draw) || !isFunction(visualizer.drawGlow)) return 'its visualizer needs both draw and drawGlow';
       if (!Object.hasOwn(found.colors, colors ?? '')) return `there are no colors '${colors}'`;
       if (!isFunction(createScene)) return 'createScene is missing';
       if (horizon !== undefined && !(horizon > 0 && horizon < 1)) return 'horizon must be between 0 and 1';
       if (!existsSync(new URL('style.css', url))) return 'it has no style.css beside it';
-    },
-  },
-  visualizer: {
-    folder: 'visualizers/',
-    file: (entry) => (entry.name.endsWith('.js') ? entry.name : null),
-    problem: ({ bandsPerChannel, draw, drawGlow }) => {
-      if (!(bandsPerChannel > 0)) return 'bandsPerChannel is missing';
-      if (!isFunction(draw) || !isFunction(drawGlow)) return 'it needs both draw and drawGlow';
     },
   },
   colors: {
@@ -51,7 +45,7 @@ async function load(url, path) {
   return look;
 }
 
-// { style, visualizer, colors }, each { name: look } the default style first, then by name.
+// { style, colors }, each { name: look } the default style first, then by name.
 export async function findLooks(root = LOOKS) {
   const found = {};
   const paths = {};

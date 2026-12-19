@@ -30,9 +30,8 @@ function grainPattern(ctx) {
   return ctx.createPattern(grain, 'repeat');
 }
 
-// `sun` is { x, y, r } in canvas px. Floor lines stand in for the landscape when
-// the visualizer doesn't draw its own ground.
-export function paintSky(canvas, palette, { horizon, sun, dpr, floorLines }) {
+// `sun` is { x, y, r } in canvas px.
+export function paintSky(canvas, palette, { horizon, sun, dpr }) {
   const { width: w, height: h } = canvas;
   const ctx = canvas.getContext('2d');
   const [c1] = palette;
@@ -83,31 +82,6 @@ export function paintSky(canvas, palette, { horizon, sun, dpr, floorLines }) {
   ground.addColorStop(1, css(dusk(c1, 0.09, 0.04)));
   ctx.fillStyle = ground;
   ctx.fillRect(0, line, w, h - line);
-
-  if (floorLines) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, line, w, h - line);
-    ctx.clip();
-    ctx.beginPath();
-    for (let z = 13; z >= 1; z -= 0.75) {
-      const y = line + (h - line) / z;
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-    }
-    const gap = Math.max(w / 84, 13 * dpr);
-    for (let k = -42; k <= 42; k++) {
-      ctx.moveTo(w / 2 + k * gap, line);
-      ctx.lineTo(w / 2 + k * gap * 13, h);
-    }
-    const fade = ctx.createLinearGradient(0, line, 0, h);
-    fade.addColorStop(0, css(c1, 0.15));
-    fade.addColorStop(1, css(c1, 0.6));
-    ctx.strokeStyle = fade;
-    ctx.lineWidth = 1.25 * dpr;
-    ctx.stroke();
-    ctx.restore();
-  }
 
   ctx.fillStyle = css(tone(c1, { L: 0.82, C: 0.14 }), 0.9);
   ctx.fillRect(0, line - Math.ceil(dpr / 2), w, Math.ceil(dpr));

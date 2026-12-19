@@ -1,4 +1,4 @@
-// Wires the window together: the chosen look, IPC in, one animation loop, keys out.
+// Wires the window together: the chosen style, IPC in, one animation loop, keys out.
 import { createNowPlayingView } from './nowplaying.js';
 import { createVisualizer } from './visualizer.js';
 
@@ -17,13 +17,11 @@ function loadStylesheet(url) {
 }
 
 const styleName = params.get('style');
-const [{ default: style }, { default: look }] = await Promise.all([
+const [{ default: style }] = await Promise.all([
   import(new URL(`styles/${styleName}/index.js`, LOOKS)),
-  import(new URL(`visualizers/${params.get('visualizer')}.js`, LOOKS)),
   loadStylesheet(new URL(`styles/${styleName}/style.css`, LOOKS)),
 ]);
 document.body.classList.add(`style-${styleName}`);
-document.body.classList.toggle('has-ground', Boolean(look.ground));
 if (style.horizon) document.body.style.setProperty('--horizon', style.horizon);
 document.body.hidden = false;
 
@@ -32,7 +30,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visualizer = createVisualizer(
   document.getElementById('ridge'),
   document.getElementById('ridge-glow'),
-  look,
+  style.visualizer,
   { horizon: style.horizon, reducedMotion },
 );
 const fixedPalette = JSON.parse(params.get('palette')); // null: from each cover
@@ -42,7 +40,6 @@ const scene = style.createScene({
   cover: document.getElementById('cover'),
   spectrum: document.getElementById('ridge'),
   spectrumGlow: document.getElementById('ridge-glow'),
-  visualizer: look,
   palette: fixedPalette,
   reducedMotion,
 });

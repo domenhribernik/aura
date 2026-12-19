@@ -77,15 +77,8 @@
 
 .style-synthwave .ridge,
 .style-synthwave .ridge-glow {
-  height: 24vh;
-  bottom: calc(100vh - var(--horizon-y));
-  z-index: 2;
-}
-
-.style-synthwave.has-ground .ridge,
-.style-synthwave.has-ground .ridge-glow {
   height: 100vh;
-  bottom: 0;
+  z-index: 2;
 }
 
 .style-synthwave .reflection {

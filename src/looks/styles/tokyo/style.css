@@ -20,11 +20,6 @@
   visibility: hidden;
 }
 
-.style-tokyo.is-driving.has-ground .ridge,
-.style-tokyo.is-driving.has-ground .ridge-glow {
-  height: 100vh;
-}
-
 .style-tokyo.is-driving .now {
   opacity: 0;
 }

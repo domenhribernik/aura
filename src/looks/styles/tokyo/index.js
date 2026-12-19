@@ -8,6 +8,7 @@ import { createCoverScene } from '../../../renderer/cover.js';
 import { approach } from '../../../renderer/motion.js';
 import { FALLBACK_PALETTE, dusk, tone } from '../../../renderer/palette.js';
 import { HORIZON, cabin } from './cabin.js';
+import skyline from './skyline.js';
 import { COUPE_FRAGMENT, COUPE_VERTEX } from './coupe.glsl.js';
 import { createDrive, lampsAhead, sweep } from './drive.js';
 import { program, target, texture, upload } from './gl.js';
@@ -24,7 +25,7 @@ const DIALS_MS = 60;
 const linear = (rgb) => rgb.map((v) => (v / 255) ** 2.2);
 
 function createScene(stage) {
-  const { scene, spectrum, spectrumGlow, visualizer, reducedMotion: calm } = stage;
+  const { scene, spectrum, spectrumGlow, reducedMotion: calm } = stage;
   const canvas = Object.assign(document.createElement('canvas'), { className: 'drive' });
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
   if (!gl?.getExtension('EXT_color_buffer_float')) return createCoverScene(stage);
@@ -319,7 +320,6 @@ function createScene(stage) {
           uZoom: view.zoom,
           uShift: [drive.curve * 160, view.shift],
           uTravel: drive.distance,
-          uGround: visualizer.ground ? 1 : 0,
           uBass: bass,
           uSkyMix: skyMix,
           uPixel: pixel,
@@ -399,7 +399,7 @@ function createScene(stage) {
 
 export default {
   about: 'a night drive through Tokyo, with company behind',
-  visualizer: 'skyline',
+  visualizer: skyline,
   colors: 'neon',
   horizon: HORIZON,
   createScene,

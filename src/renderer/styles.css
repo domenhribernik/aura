@@ -305,16 +305,6 @@ body.is-idle {
   }
 }
 
-/* ── A visualizer with its own ground is opaque: its glow lies on top ───── */
-
-.has-ground .ridge-glow {
-  z-index: 1;
-}
-
-.has-ground .now {
-  z-index: 2;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .backdrop {
     animation: none;

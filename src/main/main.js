@@ -26,7 +26,7 @@ if (parsed.help) leave(helpText(looks), 0);
 if (parsed.error) leave(`aura: ${parsed.error}`, 2);
 const { options } = parsed;
 
-const visualizer = looks.visualizer[options.visualizer];
+const { visualizer } = looks.style[options.style];
 let palette = null; // null: the window takes it from each cover
 try {
   palette = looks.colors[options.colors].palette?.() ?? null;
@@ -84,7 +84,6 @@ function createWindow() {
   win.loadFile(here('../renderer/index.html'), {
     query: {
       style: options.style,
-      visualizer: options.visualizer,
       palette: JSON.stringify(palette),
       ...(showFps ? { fps: '1' } : {}),
       ...(verbose ? { debug: '1' } : {}),

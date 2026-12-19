@@ -4,7 +4,7 @@ import { cabin } from '../src/looks/styles/tokyo/cabin.js';
 import { LAMP_GAP, createDrive, lampsAhead, sweep } from '../src/looks/styles/tokyo/drive.js';
 import { wrap } from '../src/looks/styles/tokyo/paint.js';
 import { createStreet } from '../src/looks/styles/tokyo/street.js';
-import { buildings } from '../src/looks/visualizers/skyline.js';
+import { buildings } from '../src/looks/styles/tokyo/skyline.js';
 
 const SIZES = [[480, 320], [480, 1080], [540, 1080], [600, 1036], [960, 1080], [953, 516], [953, 1036], [1280, 800], [1920, 1080], [3440, 1440]];
 const drivenFor = (seconds, input, drive = createDrive(() => 0.5)) => {

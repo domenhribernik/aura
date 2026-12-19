@@ -6,7 +6,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findLooks } from '../src/main/looks.js';
 import { helpText, parseOptions } from '../src/main/options.js';
-import { barSlots } from '../src/looks/visualizers/bars.js';
 import { FALLBACK_PALETTE, paletteFromHex } from '../src/renderer/palette.js';
 
 const src = fileURLToPath(new URL('../src/', import.meta.url));
@@ -25,51 +24,50 @@ function looksWith(t, files) {
   return pathToFileURL(join(dir, 'looks/'));
 }
 
-const STYLE = "export default { about: 'rain on glass', visualizer: 'drops', colors: 'slate', createScene() {} };";
-const DROPS = "export default { about: 'falling drops', bandsPerChannel: 48, draw() {}, drawGlow() {} };";
+const STYLE = "import visualizer from './drops.js'; export default { about: 'rain on glass', visualizer, colors: 'slate', createScene() {} };";
+const DROPS = 'export default { bandsPerChannel: 48, draw() {}, drawGlow() {} };';
 const SLATE = "export default { about: 'cold greys', palette: () => [[1, 2, 3], [4, 5, 6], [7, 8, 9]] };";
+const RAIN = { 'styles/rain/index.js': STYLE, 'styles/rain/style.css': '', 'styles/rain/drops.js': DROPS };
 
 test('a new look is only its own files: found, accepted as a flag and in the help', async (t) => {
   const looks = await findLooks(
     looksWith(t, {
-      'styles/rain/index.js': STYLE,
-      'styles/rain/style.css': '',
-      'visualizers/drops.js': DROPS,
+      ...RAIN,
       'colors/slate.js': SLATE,
     }),
   );
   const chosen = (args) => {
-    const { style, visualizer, colors } = parseOptions(args, looks).options;
-    return [style, visualizer, colors];
+    const { style, colors } = parseOptions(args, looks).options;
+    return [style, colors];
   };
-  assert.deepEqual(chosen(['-s', 'rain']), ['rain', 'drops', 'slate']);
-  assert.deepEqual(chosen(['-c', 'wal', '-s', 'rain']), ['rain', 'drops', 'wal']);
-  assert.deepEqual(chosen(['-v', 'drops']), ['full', 'drops', 'cover']);
-  assert.match(helpText(looks), /rain +rain on glass \(drops, slate\)/);
+  assert.deepEqual(chosen(['-s', 'rain']), ['rain', 'slate']);
+  assert.deepEqual(chosen(['-c', 'wal', '-s', 'rain']), ['rain', 'wal']);
+  assert.deepEqual(chosen([]), ['full', 'cover']);
+  assert.match(helpText(looks), /rain +rain on glass \(slate\)/);
   assert.match(parseOptions(['-s', 'x'], looks).error, /full, bare, rain, synthwave/);
 });
 
 test('helper folders and editor leftovers are not looks', async (t) => {
-  const { style, visualizer, colors } = await findLooks(
+  const { style, colors } = await findLooks(
     looksWith(t, {
-      'visualizers/grid/helper.js': 'export const x = 1;',
-      'visualizers/.#bars.js': '',
-      'visualizers/bars.js~': '',
+      'colors/wal/helper.js': 'export const x = 1;',
+      'colors/.#cava.js': '',
+      'colors/cava.js~': '',
       'styles/notes.txt': '',
       'colors/.neon.js.swp': '',
     }),
   );
   assert.deepEqual(Object.keys(style), ['full', 'bare', 'synthwave', 'tokyo']);
-  assert.deepEqual(Object.keys(visualizer), ['bars', 'grid', 'ridge', 'skyline', 'wave']);
   assert.deepEqual(Object.keys(colors), ['cava', 'cover', 'neon', 'wal']);
 });
 
 test('a look that cannot work is refused, naming its file', async (t) => {
   const broken = [
-    [{ 'styles/rain/index.js': STYLE, 'styles/rain/style.css': '' }, /styles\/rain\/index\.js: there is no visualizer 'drops'/],
-    [{ 'styles/rain/index.js': STYLE, 'styles/rain/style.css': '', 'visualizers/drops.js': DROPS }, /rain\/index\.js: there are no colors 'slate'/],
-    [{ 'styles/rain/index.js': STYLE, 'visualizers/drops.js': DROPS, 'colors/slate.js': SLATE }, /rain\/index\.js: it has no style\.css/],
-    [{ 'visualizers/drops.js': DROPS.replace('drawGlow', 'glow') }, /visualizers\/drops\.js: it needs both draw and drawGlow/],
+    [{ ...RAIN, 'styles/rain/drops.js': 'export default undefined;' }, /styles\/rain\/index\.js: visualizer is missing/],
+    [{ ...RAIN, 'styles/rain/drops.js': DROPS.replace('bandsPerChannel', 'bands') }, /rain\/index\.js: its visualizer's bandsPerChannel is missing/],
+    [{ ...RAIN, 'styles/rain/drops.js': DROPS.replace('drawGlow', 'glow') }, /rain\/index\.js: its visualizer needs both draw and drawGlow/],
+    [RAIN, /rain\/index\.js: there are no colors 'slate'/],
+    [{ 'styles/rain/index.js': STYLE, 'styles/rain/drops.js': DROPS, 'colors/slate.js': SLATE }, /rain\/index\.js: it has no style\.css/],
     [{ 'colors/slate.js': "export default { about: 'x', palette: [] };" }, /colors\/slate\.js: palette must be a function/],
     [{ 'colors/slate.js': 'export const palette = 1;' }, /colors\/slate\.js: its default export needs an 'about' line/],
     [{ 'colors/slate.js': 'export default {' }, /could not load src\/looks\/colors\/slate\.js/],
@@ -77,25 +75,14 @@ test('a look that cannot work is refused, naming its file', async (t) => {
   for (const [files, message] of broken) await assert.rejects(findLooks(looksWith(t, files)), { message });
 });
 
-test('the app itself never names a style or a visualizer', async () => {
-  const { style, visualizer } = await findLooks();
-  const names = [...Object.keys(style), ...Object.keys(visualizer)].filter((name) => name !== 'full');
-  // The spectrum's canvases have carried the id and class "ridge" since the first version.
-  const named = new RegExp(`(style|viz)-(${names.join('|')})\\b|['"\`](${names.filter((n) => n !== 'ridge').join('|')})['"\`]|looks/\\w+/\\w`);
+test('the app itself never names a style', async () => {
+  const { style } = await findLooks();
+  const names = Object.keys(style).filter((name) => name !== 'full');
+  const named = new RegExp(`style-(${names.join('|')})\\b|['"\`](${names.join('|')})['"\`]|looks/\\w+/\\w`);
   for (const path of readdirSync(src, { recursive: true })) {
     if (path.startsWith('looks') || !/\.(c?js|css|html)$/.test(path)) continue;
     const hit = readFileSync(join(src, path), 'utf8').split('\n').find((line) => named.test(line) && !line.startsWith('//'));
     assert.equal(hit, undefined, path);
-  }
-});
-
-test('bars never overlap or leave the canvas, at any width', () => {
-  for (const width of [480, 600, 953, 1280, 1920, 3840]) {
-    const slots = barSlots(320, width);
-    slots.forEach(([x, w], i) => {
-      assert.ok(Number.isInteger(x) && Number.isInteger(w) && w >= 1, `bar ${i} at ${width}`);
-      assert.ok(x + w <= (slots[i + 1]?.[0] ?? width), `bar ${i} at ${width}`);
-    });
   }
 });
 

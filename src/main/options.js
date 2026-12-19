@@ -1,5 +1,5 @@
 // aura's command line: which flags exist, and what to say when one is mistyped.
-// The looks (style, visualizer, colors) are whatever findLooks() found.
+// The looks (style, colors) are whatever findLooks() found.
 import { DEFAULT_STYLE } from './looks.js';
 
 const SWITCHES = { __proto__: null, '--keep-terminal': 'keepTerminal', '--verbose': 'verbose', '--fps': 'fps' };
@@ -7,7 +7,6 @@ const VALUES = { __proto__: null, '--size': 'size', '--screenshot': 'screenshot'
 const SHORT = {
   __proto__: null,
   '-s': '--style',
-  '-v': '--visualizer',
   '-c': '--colors',
   '-k': '--keep-terminal',
   '-h': '--help',
@@ -45,25 +44,23 @@ export function parseOptions(args, looks) {
     if (!value) return { error: `${flag} needs a value.` };
     options[names ? key : VALUES[flag]] = value;
   }
-  // A style brings a visualizer and colours; typing either flag replaces it.
+  // A style brings its own colours, unless others are typed.
   options.style ??= DEFAULT_STYLE;
-  const { visualizer, colors } = looks.style[options.style];
-  options.visualizer ??= visualizer;
-  options.colors ??= colors;
+  options.colors ??= looks.style[options.style].colors;
   return { options };
 }
 
 export function helpText(looks) {
   const lines = ['Usage: aura [options]', ''];
   for (const [key, choices] of Object.entries(looks)) {
-    Object.entries(choices).forEach(([name, { about, visualizer, colors }], i) => {
+    Object.entries(choices).forEach(([name, { about, colors }], i) => {
       const flag = i === 0 ? `  ${shortFor(`--${key}`)}, --${key}` : '';
-      const brings = key === 'style' ? ` (${visualizer}, ${colors})` : '';
+      const brings = key === 'style' ? ` (${colors})` : '';
       const usual = key === 'style' && name === DEFAULT_STYLE ? ' (default)' : '';
       lines.push(`${flag.padEnd(20)}${name.padEnd(11)}${about}${brings}${usual}`);
     });
     if (key === 'style') {
-      lines.push(`${''.padEnd(20)}In brackets: the visualizer and colors it brings. -v and -c change them.`);
+      lines.push(`${''.padEnd(20)}In brackets: the colors it brings. -c changes them.`);
     }
     lines.push('');
   }

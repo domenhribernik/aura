@@ -1,4 +1,4 @@
-// The world outside: sky, the city (whatever the visualizer drew), buildings by
+// The world outside: sky, the city (drawn by skyline.js), buildings by
 // the expressway, barriers and a wet road, then the lights and signs on top.
 // `s` is in window heights from the vanishing point, as in cabin.js.
 import { FOCAL, HORIZON } from './cabin.js';
@@ -38,7 +38,7 @@ vec3 lin(vec3 c) { return c * c * (0.305 * c + 0.695); }
 export const STREET_FRAGMENT = `${COMMON}
 in vec2 vAt;
 out vec4 colour;
-uniform float uCurve, uRoll, uZoom, uTravel, uGround, uBass, uSkyMix, uPixel, uCityTall;
+uniform float uCurve, uRoll, uZoom, uTravel, uBass, uSkyMix, uPixel, uCityTall;
 uniform vec2 uShift;
 uniform vec3 uHaze, uGlow, uTint, uPolice, uUnder;
 uniform vec4 uCoupe;
@@ -50,9 +50,9 @@ vec3 sky(vec2 s) {
   vec2 at = vec2(s.x / (2.3 * uHalf) + 0.5, (UP - s.y) / UP * 0.92 + 0.06);
   return mix(lin(texture(uSkyBefore, at).rgb), lin(texture(uSky, at).rgb), uSkyMix);
 }
-// The visualizer's canvas covers the sky, or everything if it has its own ground.
+// The skyline's canvas covers the sky.
 vec2 cityAt(vec2 s) {
-  float y = uGround > 0.5 ? HORIZON - s.y / TALL : 1.0 - s.y / uCityTall;
+  float y = 1.0 - s.y / uCityTall;
   return vec2((s.x + uShift.x * 0.6) / (2.06 * uHalf) + 0.5, max(y, 0.0));
 }
 // Where a line of sight of slope a meets something w metres to the side of a bending road.
@@ -125,10 +125,7 @@ void main() {
     float x = s.x * zg / FOCAL - uCurve * zg * zg;
     float along = zg + uTravel;
     float fog = 1.0 - exp(-zg / 170.0);
-    if (uGround > 0.5) {
-      vec4 land = texture(uCity, cityAt(s));
-      c = mix(c, lin(land.rgb) * 1.4, land.a);
-    } else if (abs(x) < ${f(ROADSIDE)}) {
+    if (abs(x) < ${f(ROADSIDE)}) {
       float px = fwidth(x) + 1e-4;
       float grit = noise(vec2(x * 9.0, along * 2.2)) * 0.6 + noise(vec2(x * 31.0, along * 7.0)) * 0.4;
       float worn = noise(vec2(x * 0.9, along * 0.05));
@@ -174,7 +171,6 @@ void main() {
 
   // The barriers, with a rail on top that catches the lamps.
   for (int i = 0; i < 2; i++) {
-    if (uGround > 0.5) break;
     float dir = i == 0 ? -1.0 : 1.0;
     float zw = beside(a, dir * ${f(ROADSIDE)}, uCurve);
     float y = EYE_H + s.y / FOCAL * zw;

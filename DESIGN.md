@@ -173,23 +173,17 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
   `max(audio, breathing line)`, where breathing is
   `0.05 + 0.025 × (0.5 + 0.5 sin(2πt / 5.5 s + 3x))`. Not playing → presence
   eases to 0.7. No frames for 250 ms → audio targets drop to zero.
-- **Bars** (`--visualizer bars`): 160 bands per channel, mirrored, on whole
-  device pixels with a 30 % gap that goes away under 2px a bar. Vertical gradient as in
-  cava: colour 1 at the foot, 2 at 45 %, 3 at the tallest peak; alpha 0.92.
-- **Wave** (`--visualizer wave`): the ridge's curve mirrored around the middle of
-  its space; fill alpha 0.35, the ridge's 2px edge on both sides, and a 1px white
-  thread at 0.25 through the middle.
 - **Bare style** (`--style bare`): the visualizer takes the whole window over the
   usual backdrop; cover, text and progress are hidden.
 - **Fixed colours** (`--colors cava|wal`): replace the cover's palette in the
   visualizer and the backdrop wash. pywal colours are lifted by the Palette Rule.
-- **Grid** (`--visualizer grid`): a wireframe landscape in perspective, 44 columns
+- **Grid** (`synthwave`): a wireframe landscape in perspective, 44 columns
   a side. The far row is the live spectrum (bass beside the road, treble at the
   edges, left channel on the left); rows then roll to the front edge at 6.5 a
   second. Peaks colour 3, floor colour 1, land in colour 1's dusk hue. The four
   columns beside the centre stay flat. A kick sends a band of light down it in
   850 ms. Paused: 0.9 rows a second, sinking flat (1.2 s time constant).
-- **Skyline** (`--visualizer skyline`): a night city, one band a building, bass in
+- **Skyline** (`tokyo`): a night city, one band a building, bass in
   the middle, left channel on the left. Windows light from the street up in whole
   floors, colour 1 at the foot to colour 3 at the top; 13 % of their light is always
   on. Tokyo Tower in the centre climbs with the bass and is always orange.
@@ -200,11 +194,11 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
 
 ### The synthwave scene (`--style synthwave`)
 
-The one look that is a place rather than the cover's room. It brings `grid` and
-`neon` (#FF2E93, #9D5CFF, #2DE2FF) unless those flags are typed.
+The one look that is a place rather than the cover's room. Its visualizer is the
+grid, its colours `neon` (#FF2E93, #9D5CFF, #2DE2FF) unless `-c` is typed.
 
 - **Horizon** at 60 % height, set in the style's `index.js`; the sky, the sun's
-  clip, the visualizer and the reflection all follow it. Other visualizers stand on it.
+  clip, the visualizer and the reflection all follow it.
 - **Sun:** the cover as a disc `min(52vh, 62vw)` across, a tenth of it below the
   horizon. Clear above 34 %, melting through colour 1 turned +50° into colour 1;
   seven gaps from 57 % down, widening. Dark covers are screened with sunlight, so
@@ -287,4 +281,5 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.
 - **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).
 - **Don't** stand in for a missing cover with a gradient tile; let the text take its place.
+- **Don't** offer visualizers apart from their style: each is made for one scene and looks wrong in the others. `bars`, `wave` and the `--visualizer` flag were removed for this (the owner, 2026-12-19).
 - **Don't** animate CSS `filter` or `backdrop-filter` per frame; the focus pull runs once per song.
