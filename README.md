@@ -14,18 +14,19 @@ aura                                   # takes the terminal's place until you qu
 aura --style bare --visualizer bars    # looks combine freely
 aura -s bare -v bars                   # the same, shorter
 aura -s synthwave                      # the cover as a neon sunset
+aura -s tokyo                          # a getaway through Tokyo at night
 aura -k                                # open beside the terminal instead
 aura -h                                # every option
 ```
 
 | Flag | Choices |
 |---|---|
-| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun |
-| `-v`, `--visualizer` | `ridge` smooth curve · `bars` dense, like cava · `wave` mirrored ribbon · `grid` wireframe landscape |
+| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display |
+| `-v`, `--visualizer` | `ridge` smooth curve · `bars` dense, like cava · `wave` mirrored ribbon · `grid` wireframe landscape · `skyline` Tokyo, lit floor by floor |
 | `-c`, `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours · `neon` pink, violet, cyan |
 
 A style brings its own visualizer and colours: `ridge` and `cover` for `full` and
-`bare`, `grid` and `neon` for `synthwave`. Type `-v` or `-c` to change either, for
+`bare`, `grid` and `neon` for `synthwave`, `skyline` and `neon` for `tokyo`. Type `-v` or `-c` to change either, for
 example `aura -s synthwave -c cover` for a sunset in each song's colours.
 
 `-k` is short for `--keep-terminal`, and `-h` for `--help`.
@@ -97,7 +98,10 @@ Each file has a default export with an `about` line for the help, and:
   `{ show(image, palette), frame(now, { bass, treble, kick }) }`. `show` runs for
   each song (`image` is null without a cover), `frame` on every frame. Draw in
   `stage.scene`, `stage.cover` and `stage.backdrop`: they always stay behind the
-  ×. Add `horizon` (0 to 1) if the visualizer should stand on a line.
+  ×. A scene that draws the words itself can add `song({ title, meta, playing,
+  empty })` and `time({ elapsed, total, done })` (null when unknown), and one that
+  places the visualizer itself finds its canvases in `stage.spectrum` and
+  `stage.spectrumGlow`; `tokyo` does both. Add `horizon` (0 to 1) if the visualizer should stand on a line.
   `bare` is the shortest example; `synthwave` draws everything itself.
 - **Visualizer:** `bandsPerChannel`, `draw(ctx, view)` and `drawGlow(...)`. What
   is in `view` is listed in `src/renderer/visualizer.js`. Add `ground: true` if it

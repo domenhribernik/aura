@@ -1,0 +1,35 @@
+/* The scene is one canvas (index.js). Without WebGL none of this applies and the
+   window looks like the full style. */
+
+.style-tokyo.is-driving .drive {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Drawn by the scene instead: the spectrum is the city, the text is on the screen.
+   They keep their size, and the text stays there for screen readers. */
+.style-tokyo.is-driving .ridge,
+.style-tokyo.is-driving .ridge-glow {
+  top: 0;
+  bottom: auto;
+  height: var(--city, 40vh); /* index.js: as tall as the city may stand */
+  visibility: hidden;
+}
+
+.style-tokyo.is-driving.has-ground .ridge,
+.style-tokyo.is-driving.has-ground .ridge-glow {
+  height: 100vh;
+}
+
+.style-tokyo.is-driving .now {
+  opacity: 0;
+}
+
+.style-tokyo.is-driving .cover,
+.style-tokyo.is-driving .backdrop {
+  display: none;
+}

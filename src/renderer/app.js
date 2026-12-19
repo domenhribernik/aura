@@ -35,17 +35,21 @@ const visualizer = createVisualizer(
   look,
   { horizon: style.horizon, reducedMotion },
 );
+const fixedPalette = JSON.parse(params.get('palette')); // null: from each cover
 const scene = style.createScene({
   backdrop: document.getElementById('backdrop'),
   scene: document.getElementById('scene'),
   cover: document.getElementById('cover'),
+  spectrum: document.getElementById('ridge'),
+  spectrumGlow: document.getElementById('ridge-glow'),
   visualizer: look,
+  palette: fixedPalette,
   reducedMotion,
 });
 const view = createNowPlayingView(document, {
   scene,
   onPalette: (colors) => visualizer.setPalette(colors),
-  fixedPalette: JSON.parse(params.get('palette')),
+  fixedPalette,
   reducedMotion,
 });
 

@@ -189,6 +189,10 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
   second. Peaks colour 3, floor colour 1, land in colour 1's dusk hue. The four
   columns beside the centre stay flat. A kick sends a band of light down it in
   850 ms. Paused: 0.9 rows a second, sinking flat (1.2 s time constant).
+- **Skyline** (`--visualizer skyline`): a night city, one band a building, bass in
+  the middle, left channel on the left. Windows light from the street up in whole
+  floors, colour 1 at the foot to colour 3 at the top; 13 % of their light is always
+  on. Tokyo Tower in the centre climbs with the bass and is always orange.
 - **Close (×):** 48px target in the top right corner, 16px glyph, ink at 0.45,
   full ink on hover or keyboard focus. The one on-screen control.
 - **Progress:** extrapolated from the last position while Playing; hidden when
@@ -216,6 +220,48 @@ The one look that is a place rather than the cover's room. It brings `grid` and
 - **Reduced motion:** suns cross-fade; no swell, pulses or shooting stars; the land
   only glides.
 
+### The tokyo scene (`--style tokyo`)
+
+You are driving an 80s Japanese coupe on a wet expressway, and the police are
+behind you. It brings `skyline` and `neon`. Real light on drawn shapes: lamps and
+beacons move over a 3D cabin, whose folds are inked and whose shadows fall half in steps.
+
+- **The display** is flat, black and flush with the dashboard, one sheet of gloss trim
+  with the dials. Like them it is vacuum fluorescent: teal and amber on black, times in
+  seven segments, the title in pale teal. It shows cover, title (up to three lines,
+  shrinking before it is cut), artist · album, time, and 再生 or 一時停止.
+  *(The owner turned down a first version, a CRT in a box, on 2026-12-19.)*
+- **Right-hand drive.** Display left of centre, wheel and dials right.
+- **The car ahead** is 3D too (`coupe.glsl.js`): an orange wide-body with a wing, four
+  ring lamps and neon under its sills. It slides through the bends and smokes its tyres.
+- **The Fogged Mirror Rule.** Nothing in the mirror has a shape. It is misted glass with
+  red and blue soaking through it, spilling a little onto the roof.
+- **The charm** on the mirror is a 交通安全 omamori, "traffic safety", with a brass
+  bell. It swings with the bends and the kick; lamps behind it glow through the cloth.
+- **Music is the chase.** Playing: about 165 to 210 km/h with the bass, red and blue over
+  the cabin, and a patrol car on the shoulder now and then. Paused: an easy 25 km/h, and
+  the lights fade from the mirror.
+- **The Beacon Rule.** Police light is a rotating beacon, a soft sweep 1.15 times a
+  second per colour. Never a strobe: three flashes a second is the safety limit.
+- **Fixed colours:** lamps are amber, police red and blue, display and dials teal and
+  amber, the car ahead orange. Sky, haze, signs and city follow the palette.
+- **Song change:** the display fills in cell by cell from the left in 900 ms, and a green
+  expressway sign names the song as the next exit.
+- **Reduced motion:** a slow drive; no cell effect, bumps, slides, sign or roadside patrol car.
+
+**Windows of any shape** (`cabin.js`). Wide windows are sized by their height. Below
+6:5 (width : height) the scene is sized by its width, so nothing is cropped, and the
+height to spare is shared: a third to the sky, where the city also stands taller, and
+two thirds to the dashboard. The display grows to the full width as the wheel slides
+out of view. From about 5:8 the dials move to the console under the display, and the
+words move under the cover beside a large clock. Nothing jumps while a window is
+dragged, except the dials' one move.
+
+**How it stays cheap.** The cabin's shape is ray-marched once per window size, 16
+samples over 16 frames; each frame only lights it. Only the car ahead is marched live,
+in the small part of the window it covers. Without WebGL 2 the window falls back to
+the `full` look.
+
 ### Motion
 
 The one authored moment is the song change: **the song comes into focus.**
@@ -235,8 +281,8 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 
 ## Do's and Don'ts
 
-- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave style); fall back to the owner's gradient only when the cover has none.
-- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %).
+- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave and tokyo styles); fall back to the owner's gradient only when the cover has none.
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile.
 - **Do** keep text legible over anything: the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.
 - **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).

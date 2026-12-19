@@ -64,6 +64,11 @@ export function createNowPlayingView(root, { scene, onPalette, fixedPalette = nu
     }
   }
 
+  // For a scene that draws the words itself.
+  function tellScene(next) {
+    scene.song?.({ title: shownTitle, meta: shownMeta, playing: next?.status === 'Playing', empty: !next });
+  }
+
   function paletteOf(image) {
     const canvas = new OffscreenCanvas(64, 64);
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -108,17 +113,22 @@ export function createNowPlayingView(root, { scene, onPalette, fixedPalette = nu
 
     if (!next) {
       setText(EMPTY_TITLE, EMPTY_HINT);
+      tellScene(null);
+      scene.time?.(null);
       setArt(null);
       return;
     }
     setText(next.title ?? 'Untitled', metaLine(next.artist, next.album));
+    tellScene(next);
     // artDataUrl undefined = the cover is unchanged (main sends it only when it changes)
     if (!next.artPending && next.artDataUrl !== undefined) setArt(next.artDataUrl);
 
     const hasTime = Boolean(next.lengthUs) && next.positionUs !== null;
     els.progress.classList.toggle('is-hidden', !hasTime);
     els.total.textContent = formatTime(next.lengthUs);
-    tick();
+    shownElapsed = '';
+    if (hasTime) tick();
+    else scene.time?.(null);
   }
 
   function tick() {
@@ -127,7 +137,9 @@ export function createNowPlayingView(root, { scene, onPalette, fixedPalette = nu
     const elapsedUs = Math.min(np.lengthUs, Math.max(0, np.positionUs + running));
     els.fill.style.transform = `scaleX(${elapsedUs / np.lengthUs})`;
     const text = formatTime(elapsedUs);
-    if (text !== shownElapsed) els.elapsed.textContent = shownElapsed = text;
+    if (text === shownElapsed) return;
+    els.elapsed.textContent = shownElapsed = text;
+    scene.time?.({ elapsed: text, total: els.total.textContent, done: elapsedUs / np.lengthUs });
   }
 
   return { update, tick };

@@ -41,16 +41,16 @@ test('short flags do the same as the long ones', () => {
     parseOptions(['--style', 'bare', '--visualizer', 'bars', '--colors', 'cava', '--keep-terminal']),
   );
   assert.deepEqual(parseOptions(['-h']), { help: true });
-  assert.equal(parseOptions(['-s', '-k']).error, '-s needs a name. Choose one of: full, bare, synthwave.');
+  assert.equal(parseOptions(['-s', '-k']).error, '-s needs a name. Choose one of: full, bare, synthwave, tokyo.');
 });
 
 test('a mistyped name lists the valid ones', () => {
-  assert.equal(parseOptions(['--visualizer', 'barz']).error, "unknown visualizer 'barz'. Choose one of: bars, grid, ridge, wave.");
+  assert.equal(parseOptions(['--visualizer', 'barz']).error, "unknown visualizer 'barz'. Choose one of: bars, grid, ridge, skyline, wave.");
   assert.match(parseOptions(['--style', 'toString']).error, /Choose one of: full, bare/);
 });
 
 test('a flag without its value says so', () => {
-  assert.equal(parseOptions(['--style']).error, '--style needs a name. Choose one of: full, bare, synthwave.');
+  assert.equal(parseOptions(['--style']).error, '--style needs a name. Choose one of: full, bare, synthwave, tokyo.');
   assert.match(parseOptions(['--style', '--fps']).error, /--style needs a name/);
   assert.match(parseOptions(['--size']).error, /--size needs a value/);
 });

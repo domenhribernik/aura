@@ -59,8 +59,8 @@ test('helper folders and editor leftovers are not looks', async (t) => {
       'colors/.neon.js.swp': '',
     }),
   );
-  assert.deepEqual(Object.keys(style), ['full', 'bare', 'synthwave']);
-  assert.deepEqual(Object.keys(visualizer), ['bars', 'grid', 'ridge', 'wave']);
+  assert.deepEqual(Object.keys(style), ['full', 'bare', 'synthwave', 'tokyo']);
+  assert.deepEqual(Object.keys(visualizer), ['bars', 'grid', 'ridge', 'skyline', 'wave']);
   assert.deepEqual(Object.keys(colors), ['cava', 'cover', 'neon', 'wal']);
 });
 
