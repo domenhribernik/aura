@@ -1,8 +1,8 @@
 // Wave: the spectrum mirrored around a horizontal line, like a ribbon that
 // swells with the music and settles into a thread.
-import { mixRgb } from '../motion.js';
-import { curvePoints, curveY } from '../curve.js';
-import { WHITE, css, mirroredGradient, trace } from './paint.js';
+import { mixRgb } from '../../renderer/motion.js';
+import { curvePoints, curveY } from '../../renderer/curve.js';
+import { WHITE, css, mirroredGradient, trace } from '../../renderer/paint.js';
 
 // The upper and lower edge of the ribbon, the lower one right to left.
 function edges({ left, right, w, h, maxH }) {
@@ -12,7 +12,8 @@ function edges({ left, right, w, h, maxH }) {
   return { upper, lower };
 }
 
-export const wave = {
+export default {
+  about: 'a ribbon mirrored around the middle',
   bandsPerChannel: 48,
 
   draw(ctx, view) {

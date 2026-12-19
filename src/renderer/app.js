@@ -1,29 +1,51 @@
-// Wires the window together: IPC in, one animation loop, keys out.
+// Wires the window together: the chosen look, IPC in, one animation loop, keys out.
 import { createNowPlayingView } from './nowplaying.js';
 import { createVisualizer } from './visualizer.js';
-import { visualizers } from './visualizers/index.js';
-import { FALLBACK_PALETTE, paletteFromHex } from './palette.js';
 
 // The looks chosen on the command line (src/main/options.js has checked them).
+// Only these are loaded, so no look can get in the way of another.
 const params = new URLSearchParams(location.search);
-document.body.classList.add(`style-${params.get('style')}`);
-const FIXED_PALETTES = {
-  cava: () => FALLBACK_PALETTE,
-  wal: () => paletteFromHex(params.get('wal').split(',')),
-};
-const fixedPalette = FIXED_PALETTES[params.get('colors')]?.() ?? null;
+const LOOKS = new URL('../looks/', import.meta.url);
+
+function loadStylesheet(url) {
+  const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: url });
+  return new Promise((resolve, reject) => {
+    link.onload = resolve;
+    link.onerror = () => reject(new Error(`could not load ${url}`));
+    document.head.append(link);
+  });
+}
+
+const styleName = params.get('style');
+const [{ default: style }, { default: look }] = await Promise.all([
+  import(new URL(`styles/${styleName}/index.js`, LOOKS)),
+  import(new URL(`visualizers/${params.get('visualizer')}.js`, LOOKS)),
+  loadStylesheet(new URL(`styles/${styleName}/style.css`, LOOKS)),
+]);
+document.body.classList.add(`style-${styleName}`);
+document.body.classList.toggle('has-ground', Boolean(look.ground));
+if (style.horizon) document.body.style.setProperty('--horizon', style.horizon);
+document.body.hidden = false;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const visualizer = createVisualizer(
   document.getElementById('ridge'),
   document.getElementById('ridge-glow'),
-  visualizers[params.get('visualizer')],
-  { reducedMotion },
+  look,
+  { horizon: style.horizon, reducedMotion },
 );
+const scene = style.createScene({
+  backdrop: document.getElementById('backdrop'),
+  scene: document.getElementById('scene'),
+  cover: document.getElementById('cover'),
+  visualizer: look,
+  reducedMotion,
+});
 const view = createNowPlayingView(document, {
+  scene,
   onPalette: (colors) => visualizer.setPalette(colors),
-  fixedPalette,
+  fixedPalette: JSON.parse(params.get('palette')),
   reducedMotion,
 });
 
@@ -70,8 +92,7 @@ let frames = 0;
 let fpsSince = performance.now();
 
 function loop(now) {
-  const { bass } = visualizer.frame(now);
-  view.setPulse(bass);
+  scene.frame(now, visualizer.frame(now));
   view.tick();
   if (showFps) {
     frames++;
@@ -84,6 +105,8 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+window.aura.ready();
 
 document.getElementById('close').addEventListener('click', () => window.aura.quit());
 

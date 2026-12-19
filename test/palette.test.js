@@ -104,3 +104,21 @@ test('FALLBACK_PALETTE is the owner cava gradient', () => {
     [0xda, 0x70, 0xd6],
   ]);
 });
+
+test('a pale cover lends its faint tints instead of falling back', () => {
+  // Like a drawing on white paper: 9 % terracotta and mint washes, no strong colour.
+  const { colors, fallback } = extractPalette(
+    image(40, 40, (x, y) => (y < 2 ? [236, 214, 204] : y < 4 && x < 32 ? [214, 232, 226] : [252, 252, 252])),
+    40,
+    40,
+  );
+  assert.equal(fallback, false);
+  const [first, second] = colors.map((c) => rgbToOklch(c)[2]);
+  assert.ok(first > 25 && first < 65, `terracotta, got ${first}`);
+  assert.ok(second > 150 && second < 190, `mint, got ${second}`);
+});
+
+test('a black and white cover still falls back, even slightly off-grey', () => {
+  const offGrey = image(40, 40, (x, y) => ((x + y) % 2 ? [128, 127, 125] : [30, 30, 31]));
+  assert.equal(extractPalette(offGrey, 40, 40).fallback, true);
+});

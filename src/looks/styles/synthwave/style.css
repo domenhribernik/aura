@@ -1,0 +1,154 @@
+/* The cover is the sun. Back to front: sky, stars, sun (clipped at the horizon),
+   visualizer, reflection, text. --horizon comes from index.js. */
+
+.style-synthwave {
+  --horizon-y: calc(var(--horizon) * 100vh);
+  --sun: min(52vh, 62vw);
+  --chrome-1: #fff;
+  --chrome-2: #a9e4ff;
+  --chrome-3: #ffb8ec;
+  --shine: rgb(255 46 147 / 0.65);
+}
+
+.style-synthwave .backdrop {
+  transform: none;
+  animation: none;
+}
+
+.style-synthwave .stars {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100vw;
+  height: var(--horizon-y);
+  pointer-events: none;
+}
+
+.style-synthwave .now {
+  display: contents; /* so the sun and the text sit in different layers */
+}
+
+.style-synthwave .cover {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100vw;
+  height: var(--horizon-y);
+  margin: 0;
+  border-radius: 0;
+  overflow: hidden;
+  opacity: 1;
+  filter: none;
+  z-index: 1;
+}
+
+.style-synthwave .cover > * {
+  inset: auto;
+  left: 50%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.style-synthwave .sun {
+  width: var(--sun);
+  height: var(--sun);
+  margin-left: calc(var(--sun) / -2);
+  bottom: calc(var(--sun) * -0.1);
+  transition: opacity 600ms ease;
+}
+
+.style-synthwave.is-paused .sun {
+  opacity: 0.62;
+}
+
+.style-synthwave .halo {
+  width: calc(var(--sun) * 2.3);
+  height: calc(var(--sun) * 2.3);
+  margin-left: calc(var(--sun) * -1.15);
+  bottom: calc(var(--sun) * -0.75);
+  mix-blend-mode: plus-lighter;
+}
+
+.style-synthwave .sun canvas,
+.style-synthwave .reflection canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.style-synthwave .ridge,
+.style-synthwave .ridge-glow {
+  height: 24vh;
+  bottom: calc(100vh - var(--horizon-y));
+  z-index: 2;
+}
+
+.style-synthwave.has-ground .ridge,
+.style-synthwave.has-ground .ridge-glow {
+  height: 100vh;
+  bottom: 0;
+}
+
+.style-synthwave .reflection {
+  position: fixed;
+  top: var(--horizon-y);
+  left: 50%;
+  width: calc(var(--sun) * 1.25);
+  height: calc(100vh - var(--horizon-y));
+  margin-left: calc(var(--sun) * -0.625);
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.style-synthwave .text {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  top: calc(var(--horizon-y) + 4vh);
+  bottom: auto;
+  width: min(58rem, 84vw);
+  margin-left: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 4;
+}
+
+/* Quiets the ground behind the words. */
+.style-synthwave .text::before {
+  content: '';
+  position: absolute;
+  inset: -3.5rem -9vw -5rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(8 2 20 / 0.7), rgb(8 2 20 / 0.5) 55%, rgb(8 2 20 / 0));
+}
+
+.style-synthwave .title {
+  /* Chrome only paints inside the box: leave room for descenders within each
+     line, and for the ellipsis, which hangs past the end of a centred one. */
+  font-size: min(clamp(2.25rem, 1rem + 3.6vw, 5.25rem), 7.4vh);
+  line-height: 1.3;
+  letter-spacing: 0;
+  padding: 0 0.6em;
+  /* Chrome, once per line. */
+  background: linear-gradient(
+      var(--chrome-1) 18%,
+      var(--chrome-2) 54%,
+      var(--chrome-1) 57%,
+      var(--chrome-3) 88%
+    )
+    0 0 / 100% 1lh;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 0.22em var(--shine));
+}
+
+.style-synthwave .meta {
+  margin-top: 0.2em;
+}
+
+.style-synthwave .progress {
+  width: min(34rem, 100%);
+  margin-top: min(1.5rem, 2vh);
+  margin-inline: auto;
+}

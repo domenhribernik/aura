@@ -41,3 +41,18 @@ export function mixRgb(a, b, t) {
 export function breathing(tMs, x) {
   return 0.05 + 0.025 * (0.5 + 0.5 * Math.sin((2 * Math.PI * tMs) / 5500 + 3 * x));
 }
+
+// Tells a kick from a loud passage: fires once when the bass jumps above its own
+// recent average, then waits for it to settle before it can fire again.
+export function createKick() {
+  let average = 0;
+  let armed = true;
+  return (level, dtMs) => {
+    const jump = level - average;
+    const hit = armed && level > 0.25 && jump > 0.14;
+    if (hit) armed = false;
+    else if (jump < 0.05) armed = true;
+    average = approach(average, level, dtMs, 260, 420);
+    return hit;
+  };
+}

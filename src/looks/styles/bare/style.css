@@ -1,0 +1,10 @@
+/* Only the visualizer, filling the window. */
+
+.style-bare .now {
+  visibility: hidden;
+}
+
+.style-bare .ridge,
+.style-bare .ridge-glow {
+  height: 100vh;
+}

@@ -1,7 +1,7 @@
 // aura's command line: which flags exist, and what to say when one is mistyped.
-import { STYLES, VISUALIZERS, COLORS, defaultOf } from '../shared/looks.js';
+// The looks (style, visualizer, colors) are whatever findLooks() found.
+import { DEFAULT_STYLE } from './looks.js';
 
-const CHOICES = { style: STYLES, visualizer: VISUALIZERS, colors: COLORS };
 const SWITCHES = { __proto__: null, '--keep-terminal': 'keepTerminal', '--verbose': 'verbose', '--fps': 'fps' };
 const VALUES = { __proto__: null, '--size': 'size', '--screenshot': 'screenshot', '--after': 'after', '--fake': 'fake' };
 const SHORT = {
@@ -20,9 +20,8 @@ export function appArgs(argv) {
   return app === -1 ? [] : argv.slice(app + 1);
 }
 
-export function parseOptions(args) {
+export function parseOptions(args, looks) {
   const options = { keepTerminal: false, verbose: false, fps: false };
-  for (const [key, names] of Object.entries(CHOICES)) options[key] = defaultOf(names);
 
   for (let i = 0; i < args.length; i++) {
     const [typed, inline] = args[i].split(/=(.*)/s);
@@ -33,7 +32,7 @@ export function parseOptions(args) {
       continue;
     }
     const key = flag.slice(2);
-    const names = flag.startsWith('--') && Object.hasOwn(CHOICES, key) ? CHOICES[key] : null;
+    const names = flag.startsWith('--') && Object.hasOwn(looks, key) ? looks[key] : null;
     if (!names && !VALUES[flag]) {
       return { error: `unknown option '${args[i]}'. Run aura --help to see them all.` };
     }
@@ -46,16 +45,26 @@ export function parseOptions(args) {
     if (!value) return { error: `${flag} needs a value.` };
     options[names ? key : VALUES[flag]] = value;
   }
+  // A style brings a visualizer and colours; typing either flag replaces it.
+  options.style ??= DEFAULT_STYLE;
+  const { visualizer, colors } = looks.style[options.style];
+  options.visualizer ??= visualizer;
+  options.colors ??= colors;
   return { options };
 }
 
-export function helpText() {
+export function helpText(looks) {
   const lines = ['Usage: aura [options]', ''];
-  for (const [key, names] of Object.entries(CHOICES)) {
-    Object.entries(names).forEach(([name, about], i) => {
+  for (const [key, choices] of Object.entries(looks)) {
+    Object.entries(choices).forEach(([name, { about, visualizer, colors }], i) => {
       const flag = i === 0 ? `  ${shortFor(`--${key}`)}, --${key}` : '';
-      lines.push(`${flag.padEnd(20)}${name.padEnd(8)}${about}` + (i === 0 ? ' (default)' : ''));
+      const brings = key === 'style' ? ` (${visualizer}, ${colors})` : '';
+      const usual = key === 'style' && name === DEFAULT_STYLE ? ' (default)' : '';
+      lines.push(`${flag.padEnd(20)}${name.padEnd(11)}${about}${brings}${usual}`);
     });
+    if (key === 'style') {
+      lines.push(`${''.padEnd(20)}In brackets: the visualizer and colors it brings. -v and -c change them.`);
+    }
     lines.push('');
   }
   lines.push(

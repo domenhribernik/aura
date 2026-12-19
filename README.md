@@ -13,15 +13,20 @@ shows up in KDE's media controls), and reads audio the same way cava does.
 aura                                   # takes the terminal's place until you quit
 aura --style bare --visualizer bars    # looks combine freely
 aura -s bare -v bars                   # the same, shorter
+aura -s synthwave                      # the cover as a neon sunset
 aura -k                                # open beside the terminal instead
 aura -h                                # every option
 ```
 
-| Flag | Choices (first is the default) |
+| Flag | Choices |
 |---|---|
-| `-s`, `--style` | `full` cover, title and progress · `bare` only the visualizer |
-| `-v`, `--visualizer` | `ridge` smooth curve · `bars` dense, like cava · `wave` mirrored ribbon |
-| `-c`, `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours |
+| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun |
+| `-v`, `--visualizer` | `ridge` smooth curve · `bars` dense, like cava · `wave` mirrored ribbon · `grid` wireframe landscape |
+| `-c`, `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours · `neon` pink, violet, cyan |
+
+A style brings its own visualizer and colours: `ridge` and `cover` for `full` and
+`bare`, `grid` and `neon` for `synthwave`. Type `-v` or `-c` to change either, for
+example `aura -s synthwave -c cover` for a sunset in each song's colours.
 
 `-k` is short for `--keep-terminal`, and `-h` for `--help`.
 
@@ -74,11 +79,35 @@ Design decisions live in `DESIGN.md`; product facts in `PRODUCT.md`.
 
 ### Adding a look
 
-Name it in `src/shared/looks.js`, which gives it a flag and a line in `--help`.
+Add its file under `src/looks/`. That alone gives it a flag, a line in `--help`
+and a check at launch that says what is missing. Nothing else has to change.
 
-- **Visualizer:** add `src/renderer/visualizers/<name>.js` with `draw` and
-  `drawGlow`, and list it in `index.js` there. `bars.js` is a short example.
-- **Style:** add `.style-<name>` rules to `src/renderer/styles.css`.
+```
+src/looks/
+  styles/<name>/index.js      a scene: what the window looks like
+  styles/<name>/style.css     its layout; every rule starts with .style-<name>
+  visualizers/<name>.js       what the music looks like
+  colors/<name>.js            three colours
+```
+
+Each file has a default export with an `about` line for the help, and:
+
+- **Style:** `visualizer` and `colors`, the names of the two it comes with
+  (`-v` and `-c` replace them), and `createScene(stage)`, which returns
+  `{ show(image, palette), frame(now, { bass, treble, kick }) }`. `show` runs for
+  each song (`image` is null without a cover), `frame` on every frame. Draw in
+  `stage.scene`, `stage.cover` and `stage.backdrop`: they always stay behind the
+  ×. Add `horizon` (0 to 1) if the visualizer should stand on a line.
+  `bare` is the shortest example; `synthwave` draws everything itself.
+- **Visualizer:** `bandsPerChannel`, `draw(ctx, view)` and `drawGlow(...)`. What
+  is in `view` is listed in `src/renderer/visualizer.js`. Add `ground: true` if it
+  paints a landscape of its own, so styles leave theirs out. `bars.js` is a short
+  example.
+- **Colours:** `palette()`, returning three `[r, g, b]` colours, bass first.
+
+Helpers for drawing and colour are in `src/renderer/` (`paint.js`, `palette.js`,
+`motion.js`, `curve.js`, `cover.js`). A folder in `visualizers/` or `colors/` is
+ignored, so a look's own helpers can live in one.
 
 ## How it works
 
@@ -88,9 +117,9 @@ Name it in `src/shared/looks.js`, which gives it a flag and a line in `--help`.
   and pick the player that most recently started playing.
 - `src/main/artwork.js` + `nowplaying.js` turn cover URLs into data URLs and
   keep the old cover up until the new one has loaded.
-- `src/main/options.js` reads the flags; `src/main/terminal.js` loads
-  `kwin/swallow.js` into KWin, which swaps the terminal and aura.
-- `src/renderer/` draws the window: `nowplaying.js` (cover, text, backdrop,
-  song-change motion), `visualizer.js` (smoothing, palette
-  and glow) with one file per look in `visualizers/`, and small tested helpers
-  (`palette.js`, `motion.js`, `curve.js`, `format.js`).
+- `src/main/looks.js` finds the looks; `options.js` reads the flags.
+- `src/main/terminal.js` loads `kwin/swallow.js` into KWin, which swaps the
+  terminal and aura.
+- `src/renderer/` draws the window. `app.js` loads the chosen style and
+  visualizer, `nowplaying.js` does the text, progress and palette, and
+  `visualizer.js` the smoothing and glow.

@@ -1,4 +1,4 @@
-// Drawing helpers shared by the visualizers.
+// Drawing helpers shared by the looks.
 
 export const WHITE = [255, 255, 255];
 export const css = ([r, g, b], a = 1) => `rgb(${r} ${g} ${b} / ${a})`;

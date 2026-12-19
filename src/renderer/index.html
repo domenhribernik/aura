@@ -9,24 +9,30 @@
     <title>aura</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body class="is-empty">
-    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
-    <canvas class="ridge-glow" id="ridge-glow" aria-hidden="true"></canvas>
-    <canvas class="ridge" id="ridge" aria-hidden="true"></canvas>
+  <!-- Hidden until app.js has loaded the style, so no other layout flashes by. -->
+  <body class="is-empty" hidden>
+    <div class="stage">
+      <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+      <div class="scene" id="scene" aria-hidden="true"></div>
+      <canvas class="ridge-glow" id="ridge-glow" aria-hidden="true"></canvas>
+      <canvas class="ridge" id="ridge" aria-hidden="true"></canvas>
 
-    <main class="now">
-      <figure class="cover" id="cover"></figure>
-      <div class="text">
-        <h1 class="title" id="title" aria-live="polite">Nothing playing</h1>
-        <p class="meta" id="meta" aria-live="polite">Play something in Spotify or any media player.</p>
-        <div class="progress" id="progress">
-          <span class="time" id="elapsed"></span>
-          <div class="track"><div class="fill" id="fill"></div></div>
-          <span class="time" id="total"></span>
+      <main class="now">
+        <figure class="cover" id="cover"></figure>
+        <div class="text">
+          <h1 class="title" id="title" aria-live="polite">Nothing playing</h1>
+          <p class="meta" id="meta" aria-live="polite">Play something in Spotify or any media player.</p>
+          <div class="progress" id="progress">
+            <span class="time" id="elapsed"></span>
+            <div class="track"><div class="fill" id="fill"></div></div>
+            <span class="time" id="total"></span>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
 
+    <!-- After the stage: Chromium works out the window's drag area in page order,
+         so a layer that came later would take the clicks meant for the ×. -->
     <button class="close" id="close" type="button" aria-label="Quit aura">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
     </button>

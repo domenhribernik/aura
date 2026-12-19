@@ -1,6 +1,6 @@
 // Bars: dense and upright like cava, coloured from the bottom up.
-import { css } from './paint.js';
-import { curveY } from '../curve.js';
+import { css } from '../../renderer/paint.js';
+import { curveY } from '../../renderer/curve.js';
 
 // Bars as [x, width] on whole device pixels, so every edge stays crisp. The
 // gap goes away when bars get too thin to afford one.
@@ -34,7 +34,8 @@ function rising(ctx, bottom, top, [c1, c2, c3], alpha) {
   return g;
 }
 
-export const bars = {
+export default {
+  about: 'dense bars, like cava',
   bandsPerChannel: 160,
 
   draw(ctx, view) {

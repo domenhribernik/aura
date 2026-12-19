@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('aura', {
+  ready: () => ipcRenderer.send('aura:ready'),
   onFrame: (cb) => ipcRenderer.on('aura:frame', (_e, frame) => cb(frame)),
   onNowPlaying: (cb) => ipcRenderer.on('aura:now-playing', (_e, np) => cb(np)),
   control: (action) => ipcRenderer.send('aura:control', action),

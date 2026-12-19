@@ -37,6 +37,19 @@ body.is-idle {
   cursor: none;
 }
 
+/* ── The stage: everything but the ×. A stacking context of its own, so
+   nothing a style draws in it can end up over the ×. ────────────────────── */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+}
+
+.scene {
+  display: contents; /* a style's own layers; they stack with the rest */
+}
+
 /* ── Backdrop: the cover, drawn tiny and stretched (the upscale is the blur) ── */
 
 .backdrop {
@@ -292,15 +305,14 @@ body.is-idle {
   }
 }
 
-/* ── --style bare: only the visualizer, filling the window ─────────────── */
+/* ── A visualizer with its own ground is opaque: its glow lies on top ───── */
 
-.style-bare .now {
-  visibility: hidden;
+.has-ground .ridge-glow {
+  z-index: 1;
 }
 
-.style-bare .ridge,
-.style-bare .ridge-glow {
-  height: 100vh;
+.has-ground .now {
+  z-index: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {

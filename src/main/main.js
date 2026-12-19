@@ -9,8 +9,7 @@ import { loadArtwork } from './artwork.js';
 import { createNowPlaying } from './nowplaying.js';
 import { appArgs, helpText, parseOptions } from './options.js';
 import { ancestorPids, hideTerminal } from './terminal.js';
-import { readWalColors } from './wal.js';
-import { visualizers } from '../renderer/visualizers/index.js';
+import { findLooks } from './looks.js';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const ACTIONS = new Set(['play-pause', 'next', 'previous']);
@@ -21,18 +20,18 @@ function leave(message, code) {
   process.exit(code);
 }
 
-const parsed = parseOptions(appArgs(process.argv));
-if (parsed.help) leave(helpText(), 0);
+const looks = await findLooks().catch((err) => leave(`aura: ${err.message}`, 2));
+const parsed = parseOptions(appArgs(process.argv), looks);
+if (parsed.help) leave(helpText(looks), 0);
 if (parsed.error) leave(`aura: ${parsed.error}`, 2);
 const { options } = parsed;
 
-let wal = null;
-if (options.colors === 'wal') {
-  try {
-    wal = readWalColors();
-  } catch (err) {
-    leave(`aura: ${err.message}`, 2);
-  }
+const visualizer = looks.visualizer[options.visualizer];
+let palette = null; // null: the window takes it from each cover
+try {
+  palette = looks.colors[options.colors].palette?.() ?? null;
+} catch (err) {
+  leave(`aura: ${err.message}`, 2);
 }
 
 const [width, height] = (options.size ?? '1280x800').split('x').map(Number);
@@ -86,8 +85,7 @@ function createWindow() {
     query: {
       style: options.style,
       visualizer: options.visualizer,
-      colors: options.colors,
-      ...(wal ? { wal: wal.join(',') } : {}),
+      palette: JSON.stringify(palette),
       ...(showFps ? { fps: '1' } : {}),
       ...(verbose ? { debug: '1' } : {}),
     },
@@ -105,8 +103,6 @@ function createWindow() {
       if (!win.isDestroyed()) win.show();
     });
   }
-  win.webContents.on('did-finish-load', () => send('aura:now-playing', nowPlaying.current()));
-
   win.webContents.on('console-message', (event) => {
     const { message, level } = event;
     const serious = level === 'warning' || level === 'error';
@@ -126,6 +122,8 @@ function createWindow() {
   }
 }
 
+// The window has loaded its look and is listening.
+ipcMain.on('aura:ready', () => send('aura:now-playing', nowPlaying.current()));
 ipcMain.on('aura:control', (_e, action) => {
   if (ACTIONS.has(action)) sources.find((s) => s.control)?.control(action);
 });
@@ -151,7 +149,7 @@ app.whenReady().then(() => {
 
   sources.push(
     startCava({
-      barsPerChannel: visualizers[options.visualizer].bandsPerChannel,
+      barsPerChannel: visualizer.bandsPerChannel,
       framerate: 60,
       onFrame: (frame) => {
         framesThisSecond++;

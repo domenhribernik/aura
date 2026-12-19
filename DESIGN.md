@@ -77,8 +77,8 @@ is the fallback.
 
 ### Fallback (the owner's cava gradient)
 - **Royal Blue** (#4169E1), **Blue Violet** (#8A2BE2), **Orchid** (#DA70D6):
-  used unlifted for the ridge and backdrop when there is no cover, or under
-  1 % of the cover's pixels are colourful.
+  used unlifted for the ridge and backdrop when there is no cover, or the cover
+  has no colour, not even a faint tint (the Palette Rule).
 
 ### Neutral
 - **Ink** (#FFFFFF): title, progress fill.
@@ -98,8 +98,10 @@ dark-cover lift: cream covers read muddy grey and black covers read as a void
 without them.)*
 
 **The Palette Rule.** From a 64 × 64 draw of the cover: a pixel is colourful at
-OKLCH C ≥ 0.06 and 0.25 ≤ L ≤ 0.92; under **1 %** colourful pixels → fallback
-(3 % dropped the gold outline of a black-and-gold cover). Pixels vote into 24
+OKLCH C ≥ 0.06 and 0.25 ≤ L ≤ 0.92, and **1 %** of them is enough (3 % dropped
+the gold outline of a black-and-gold cover). With fewer, look again for faint
+tints: C ≥ 0.015 and L ≤ 0.98, at least **5 %** of the pixels (Eve's おとぎ, a
+drawing on white, gives terracotta and mint). Still too few → fallback. Pixels vote into 24
 hue buckets weighted by chroma; take up to 3 hues ≥ 30° apart (derive missing
 ones at ±28°); lift each to L 0.72–0.90, C 0.08–0.20, gamut-mapped by chroma.
 Order: dominant first.
@@ -181,10 +183,38 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
   usual backdrop; cover, text and progress are hidden.
 - **Fixed colours** (`--colors cava|wal`): replace the cover's palette in the
   visualizer and the backdrop wash. pywal colours are lifted by the Palette Rule.
+- **Grid** (`--visualizer grid`): a wireframe landscape in perspective, 44 columns
+  a side. The far row is the live spectrum (bass beside the road, treble at the
+  edges, left channel on the left); rows then roll to the front edge at 6.5 a
+  second. Peaks colour 3, floor colour 1, land in colour 1's dusk hue. The four
+  columns beside the centre stay flat. A kick sends a band of light down it in
+  850 ms. Paused: 0.9 rows a second, sinking flat (1.2 s time constant).
 - **Close (×):** 48px target in the top right corner, 16px glyph, ink at 0.45,
   full ink on hover or keyboard focus. The one on-screen control.
 - **Progress:** extrapolated from the last position while Playing; hidden when
   length or position is unknown.
+
+### The synthwave scene (`--style synthwave`)
+
+The one look that is a place rather than the cover's room. It brings `grid` and
+`neon` (#FF2E93, #9D5CFF, #2DE2FF) unless those flags are typed.
+
+- **Horizon** at 60 % height, set in the style's `index.js`; the sky, the sun's
+  clip, the visualizer and the reflection all follow it. Other visualizers stand on it.
+- **Sun:** the cover as a disc `min(52vh, 62vw)` across, a tenth of it below the
+  horizon. Clear above 34 %, melting through colour 1 turned +50° into colour 1;
+  seven gaps from 57 % down, widening. Dark covers are screened with sunlight, so
+  a black one still glows. No cover: the sunlight alone. Bass: scale +3.5 %, halo
+  +12 % and brighter. Paused: 62 % opacity.
+- **The Dusk Rule.** Night colours are colour 1 turned toward blue-violet (OKLCH
+  hue 285), by 70° at most, so no palette gives a brown or maroon sky.
+- **Text** sits centred on the road 4vh below the horizon, over a soft dark pool.
+  The title is chrome (white, ice blue, pink), repeated per line, capped at 7.4vh
+  so two lines and the progress still fit a 480 × 320 window.
+- **Stars** answer to the treble; a shooting star on a big hit, at most one every 11 s.
+- **Song change:** the old sun sets in 800 ms, the new one rises in 1700 ms.
+- **Reduced motion:** suns cross-fade; no swell, pulses or shooting stars; the land
+  only glides.
 
 ### Motion
 
@@ -205,10 +235,10 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 
 ## Do's and Don'ts
 
-- **Do** take every colour from the cover; fall back to the owner's gradient only when the cover has none.
-- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU.
+- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave style); fall back to the owner's gradient only when the cover has none.
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %).
 - **Do** keep text legible over anything: the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.
-- **Don't** change the default look to add a new one: new looks go behind a flag.
+- **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).
 - **Don't** stand in for a missing cover with a gradient tile; let the text take its place.
 - **Don't** animate CSS `filter` or `backdrop-filter` per frame; the focus pull runs once per song.

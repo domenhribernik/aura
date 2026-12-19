@@ -11,8 +11,11 @@ const LIGHTNESS_FLOOR = 0.72;
 const LIGHTNESS_CEILING = 0.9;
 const CHROMA_MIN = 0.08;
 const CHROMA_MAX = 0.2;
-const COLOURFUL_CHROMA = 0.06;
-const COLOURFUL_SHARE = 0.01;
+// What counts as a colourful pixel, and how many a cover needs (as a share).
+const VIVID = { chroma: 0.06, lightest: 0.92, share: 0.01 };
+// For covers with no strong colour, such as a drawing on white paper: fainter
+// tints count too, but there must be more of them.
+const FAINT = { chroma: 0.015, lightest: 0.98, share: 0.05 };
 const BUCKETS = 24;
 const MIN_HUE_GAP = 30;
 const DERIVED_HUE_STEP = 28;
@@ -70,12 +73,40 @@ function oklchToRgb(L, C, h) {
   return oklchToLinear(L, hi, h).map(toByte);
 }
 
+// The same hue at another lightness and chroma, optionally turned by degrees:
+// how the synthwave scene gets a whole sky out of three colours.
+export function tone(rgb, { L, C, turn = 0 }) {
+  return oklchToRgb(L, C, (rgbToOklch(rgb)[2] + turn + 360) % 360);
+}
+
+// A colour's evening version: its hue turned toward blue-violet, by 70° at most.
+// Keeps night skies and distant hills from going brown or maroon.
+const NIGHT_HUE = 285;
+export function dusk(rgb, L, C) {
+  const away = ((NIGHT_HUE - rgbToOklch(rgb)[2] + 540) % 360) - 180;
+  return tone(rgb, { L, C, turn: Math.max(-70, Math.min(70, away)) });
+}
+
+// Mean luminance of RGBA pixels, 0..1.
+export function meanLuminance(rgba) {
+  let sum = 0;
+  for (let i = 0; i < rgba.length; i += 4) {
+    sum += 0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2];
+  }
+  return sum / (rgba.length / 4) / 255;
+}
+
 const hueDistance = (a, b) => {
   const d = Math.abs(a - b) % 360;
   return d > 180 ? 360 - d : d;
 };
 
 export function extractPalette(rgba, width, height) {
+  const vivid = paletteOf(rgba, width, height, VIVID);
+  return vivid.fallback ? paletteOf(rgba, width, height, FAINT) : vivid;
+}
+
+function paletteOf(rgba, width, height, least) {
   const weight = new Float64Array(BUCKETS);
   const hueX = new Float64Array(BUCKETS);
   const hueY = new Float64Array(BUCKETS);
@@ -88,7 +119,7 @@ export function extractPalette(rgba, width, height) {
     if (rgba[i * 4 + 3] < 128) continue;
     counted++;
     const [L, C, h] = rgbToOklch([rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]]);
-    if (C < COLOURFUL_CHROMA || L < 0.25 || L > 0.92) continue;
+    if (C < least.chroma || L < 0.25 || L > least.lightest) continue;
     colourful++;
     const k = Math.floor(h / (360 / BUCKETS)) % BUCKETS;
     const rad = (h * Math.PI) / 180;
@@ -100,7 +131,7 @@ export function extractPalette(rgba, width, height) {
   }
 
   const share = counted === 0 ? 0 : colourful / counted;
-  if (share < COLOURFUL_SHARE) {
+  if (share < least.share) {
     return { colors: FALLBACK_PALETTE.map((c) => [...c]), fallback: true, share };
   }
 
