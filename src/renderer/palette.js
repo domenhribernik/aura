@@ -16,6 +16,11 @@ const VIVID = { chroma: 0.06, lightest: 0.92, share: 0.01 };
 // For covers with no strong colour, such as a drawing on white paper: fainter
 // tints count too, but there must be more of them.
 const FAINT = { chroma: 0.015, lightest: 0.98, share: 0.05 };
+// A black and white cover: from silver to grey, as OKLCH lightness.
+const SILVER = 0.92;
+const GREY = 0.72;
+// Below this chroma a colour is a grey, and its hue means nothing.
+const HUELESS = 0.005;
 const BUCKETS = 24;
 const MIN_HUE_GAP = 30;
 const DERIVED_HUE_STEP = 28;
@@ -75,8 +80,10 @@ function oklchToRgb(L, C, h) {
 
 // The same hue at another lightness and chroma, optionally turned by degrees:
 // how the synthwave scene gets a whole sky out of three colours.
+// A grey stays grey.
 export function tone(rgb, { L, C, turn = 0 }) {
-  return oklchToRgb(L, C, (rgbToOklch(rgb)[2] + turn + 360) % 360);
+  const [, chroma, hue] = rgbToOklch(rgb);
+  return oklchToRgb(L, chroma < HUELESS ? 0 : C, (hue + turn + 360) % 360);
 }
 
 // A colour's evening version: its hue turned toward blue-violet, by 70° at most.
@@ -103,7 +110,27 @@ const hueDistance = (a, b) => {
 
 export function extractPalette(rgba, width, height) {
   const vivid = paletteOf(rgba, width, height, VIVID);
-  return vivid.fallback ? paletteOf(rgba, width, height, FAINT) : vivid;
+  if (!vivid.fallback) return vivid;
+  const faint = paletteOf(rgba, width, height, FAINT);
+  if (!faint.fallback) return faint;
+  const greys = greysOf(rgba);
+  return greys ? { colors: greys, fallback: false, grey: true, share: faint.share } : faint;
+}
+
+// Silver, a middle grey and a dim one. The middle sits where the cover's own
+// middle tone lies between its shadows and its highlights. Null when there is
+// nothing to see.
+function greysOf(rgba) {
+  const tones = [];
+  for (let i = 0; i < rgba.length; i += 4) {
+    if (rgba[i + 3] >= 128) tones.push(rgbToOklch([rgba[i], rgba[i + 1], rgba[i + 2]])[0]);
+  }
+  if (tones.length === 0) return null;
+  tones.sort((a, b) => a - b);
+  const [shadow, middle, highlight] = [0.1, 0.5, 0.9].map((p) => tones[Math.floor(p * (tones.length - 1))]);
+  const range = highlight - shadow;
+  const at = range > 0 ? (middle - shadow) / range : 0.5;
+  return [1, at, 0].map((t) => oklchToRgb(GREY + (SILVER - GREY) * t, 0, 0));
 }
 
 function paletteOf(rgba, width, height, least) {

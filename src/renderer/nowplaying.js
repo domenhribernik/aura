@@ -80,8 +80,9 @@ export function createNowPlayingView(root, { scene, onPalette, fixedPalette = nu
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(image, 0, 0, 64, 64);
     const result = extractPalette(ctx.getImageData(0, 0, 64, 64).data, 64, 64);
+    const from = result.fallback ? 'fallback' : result.grey ? 'black and white cover' : 'cover';
     console.debug(
-      `palette ${result.fallback ? 'fallback' : 'cover'} · colourful ${(result.share * 100).toFixed(1)}% · ${JSON.stringify(result.colors)}`,
+      `palette ${from} · colourful ${(result.share * 100).toFixed(1)}% · ${JSON.stringify(result.colors)}`,
     );
     return result.colors;
   }

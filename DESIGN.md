@@ -77,8 +77,8 @@ is the fallback.
 
 ### Fallback (the owner's cava gradient)
 - **Royal Blue** (#4169E1), **Blue Violet** (#8A2BE2), **Orchid** (#DA70D6):
-  used unlifted for the ridge and backdrop when there is no cover, or the cover
-  has no colour, not even a faint tint (the Palette Rule).
+  used unlifted for the ridge and backdrop when there is no cover. A black and
+  white cover gives silver and grey instead (the Palette Rule).
 
 ### Neutral
 - **Ink** (#FFFFFF): title, progress fill.
@@ -101,7 +101,10 @@ without them.)*
 OKLCH C ≥ 0.06 and 0.25 ≤ L ≤ 0.92, and **1 %** of them is enough (3 % dropped
 the gold outline of a black-and-gold cover). With fewer, look again for faint
 tints: C ≥ 0.015 and L ≤ 0.98, at least **5 %** of the pixels (Eve's おとぎ, a
-drawing on white, gives terracotta and mint). Still too few → fallback. Pixels vote into 24
+drawing on white, gives terracotta and mint). Still too few → the cover is black
+and white: colour 1 is silver (L 0.92), colour 3 grey (L 0.72), and colour 2 lies
+between them where the cover's median lightness lies between its 10th and 90th
+percentiles. A grey has no hue, so every tone made from it is grey too. Otherwise pixels vote into 24
 hue buckets weighted by chroma; take up to 3 hues ≥ 30° apart (derive missing
 ones at ±28°); lift each to L 0.72–0.90, C 0.08–0.20, gamut-mapped by chroma.
 Order: dominant first.
@@ -342,7 +345,7 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 
 ## Do's and Don'ts
 
-- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo and fireplace styles); fall back to the owner's gradient only when the cover has none.
+- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo and fireplace styles); a black and white cover gives silver and grey; fall back to the owner's gradient only when there is no cover.
 - **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %).
 - **Do** keep text legible over anything: the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.

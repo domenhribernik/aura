@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findLooks } from '../src/main/looks.js';
 import { helpText, parseOptions } from '../src/main/options.js';
-import { FALLBACK_PALETTE, paletteFromHex } from '../src/renderer/palette.js';
+import { paletteFromHex } from '../src/renderer/palette.js';
 
 const src = fileURLToPath(new URL('../src/', import.meta.url));
 
@@ -92,6 +92,6 @@ test('dark pywal colours are lifted until they glow', () => {
   for (const rgb of palette) assert.ok(Math.max(...rgb) > 170, String(rgb));
 });
 
-test('an all-grey pywal palette falls back to the gradient', () => {
-  assert.deepEqual(paletteFromHex(Array(6).fill('#777777')), FALLBACK_PALETTE);
+test('an all-grey pywal palette stays grey', () => {
+  for (const [r, g, b] of paletteFromHex(Array(6).fill('#777777'))) assert.ok(r === g && g === b);
 });

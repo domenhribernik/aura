@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { extractPalette, FALLBACK_PALETTE, rgbToOklch } from '../src/renderer/palette.js';
+import { dusk, extractPalette, FALLBACK_PALETTE, rgbToOklch, tone } from '../src/renderer/palette.js';
 
 const LIGHTNESS_FLOOR = 0.72; // DESIGN.md
 
@@ -56,19 +56,56 @@ test('a single-hue cover still yields three distinct colours', () => {
   assert.equal(new Set(colors.map((c) => c.join(','))).size, 3);
 });
 
-test('a greyscale cover falls back to the owner palette', () => {
-  const result = extractPalette(image(32, 32, (x, y) => [x * 8, x * 8, x * 8]), 32, 32);
-  assert.equal(result.fallback, true);
-  assert.deepEqual(result.colors, FALLBACK_PALETTE);
+const isGrey = ([r, g, b]) => r === g && g === b;
+
+test('a black and white cover gives silver to grey, lightest first', () => {
+  const { colors, fallback, grey } = extractPalette(image(32, 32, (x) => [x * 8, x * 8, x * 8]), 32, 32);
+  assert.equal(fallback, false);
+  assert.equal(grey, true);
+  assert.ok(colors.every(isGrey), JSON.stringify(colors));
+  const [silver, middle, dim] = colors.map((c) => rgbToOklch(c)[0]);
+  assert.ok(silver > middle && middle > dim, `L ${silver} ${middle} ${dim}`);
+  assert.ok(dim >= LIGHTNESS_FLOOR - 0.01, `L ${dim}`);
 });
 
-test('a cover with under 1% colourful pixels falls back', () => {
+test('the middle grey follows how light the cover is', () => {
+  const middle = (light) => extractPalette(
+    image(100, 1, (x) => (x < 20 ? [0, 0, 0] : x >= 80 ? [255, 255, 255] : [light, light, light])),
+    100,
+    1,
+  ).colors[1][0];
+  assert.ok(middle(200) > middle(60));
+});
+
+test('a plain black, grey or white cover still gives three valid greys', () => {
+  for (const v of [0, 128, 255]) {
+    const { colors } = extractPalette(image(8, 8, () => [v, v, v]), 8, 8);
+    assert.equal(colors.length, 3);
+    assert.ok(colors.flat().every((c) => Number.isInteger(c) && c >= 0 && c <= 255), JSON.stringify(colors));
+    assert.ok(colors.every(isGrey));
+  }
+});
+
+test('a cover with under 1% colourful pixels counts as black and white', () => {
   const result = extractPalette(
     image(200, 100, (x) => (x < 1 ? [220, 20, 20] : [128, 128, 128])),
     200,
     100,
   );
+  assert.equal(result.grey, true);
+});
+
+test('a cover with nothing to see falls back to the owner palette', () => {
+  const result = extractPalette(new Uint8ClampedArray(8 * 8 * 4), 8, 8);
   assert.equal(result.fallback, true);
+  assert.deepEqual(result.colors, FALLBACK_PALETTE);
+});
+
+test('a grey has no hue, so its tones stay grey', () => {
+  for (const v of [165, 200, 228]) {
+    assert.ok(isGrey(tone([v, v, v], { L: 0.5, C: 0.2, turn: 50 })));
+    assert.ok(isGrey(dusk([v, v, v], 0.2, 0.12)));
+  }
 });
 
 test('a thin gold outline on black (Justice "Cross", ~2.7% colourful) gives gold', () => {
@@ -118,7 +155,7 @@ test('a pale cover lends its faint tints instead of falling back', () => {
   assert.ok(second > 150 && second < 190, `mint, got ${second}`);
 });
 
-test('a black and white cover still falls back, even slightly off-grey', () => {
+test('a slightly off-grey cover counts as black and white', () => {
   const offGrey = image(40, 40, (x, y) => ((x + y) % 2 ? [128, 127, 125] : [30, 30, 31]));
-  assert.equal(extractPalette(offGrey, 40, 40).fallback, true);
+  assert.equal(extractPalette(offGrey, 40, 40).grey, true);
 });
