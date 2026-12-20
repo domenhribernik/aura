@@ -199,6 +199,9 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
   wire lights from the mantel up, so the lit tops draw one wave across the wall (rise 25 ms,
   fall 260 ms on top of the engine's, neighbours blended twice). Colour 1 at the bass to
   colour 3 at the ends; unlit bulbs keep 3.5 %. The bulbs light the bricks behind them.
+- **Ridge by daylight** (`cat`): the Ridge above, in the same motion, filled 0.8 fading to 0.3 with
+  a 2px edge in a deeper tone, at most 36 % of the window high. It flattens by 85 % under the
+  cat, over about a cat's width, so the cat rests on it. Its glow multiplies instead of adding.
 - **Close (×):** 48px target in the top right corner, 16px glyph, ink at 0.45,
   full ink on hover or keyboard focus. The one on-screen control.
 - **Progress:** extrapolated from the last position while Playing; hidden when
@@ -336,6 +339,37 @@ visualizer that is not the fire, 2026-12-19.)*
   fire's simulation, one full-window pass and the bulbs. Without WebGL 2 the window falls back
   to the `full` look.
 
+### The cat scene (`--style cat`)
+
+The `full` style in soft daylight, with a round brown tabby on the curve. It brings `beige`.
+*(A first version was a flat cartoon, with a fat outlined wave and an orange cat. The owner
+found the wave too cartoonish, the colours flashy and the cat clunky, 2026-12-20.)*
+
+- **Only the cat is a cartoon.** Ink outline, flat fur, three stripes on the forehead, two on the
+  back, a ringed tail. It is a cat of its own in the manner of Pusheen. Wall, cover, words and
+  curve are those of `full`, light instead of dark, moved up to leave it room to jump.
+- **The Quiet Colour Rule.** Whatever `-c` or a cover brings is kept to its hue: wall L 0.89 to
+  0.95 at C ≤ 0.042, curve L 0.76 at C ≤ 0.07. Never purple: hues 272 to 350 become dusty blue or
+  light pink, and where pink would meet blue the second becomes sand (tested for every pair).
+- **Dark words.** Ink is #4A3A30, ≥ 4.5:1 on every wall (tested).
+- **The Spike Rule** (`ear.js`). A spike is the spectrum jumping above where it was 160 ms ago,
+  by more than 1.5 × what is usual. *Storm* is how much it has been rising over 4 s. Measured
+  through cava on 23 recordings: piano and strings 0.02 to 0.04, folk 0.09, anything with drums
+  0.12 to 0.21. Real genres are future work, with the Spotify API (the TODO in `ear.js`).
+- **Feelings** (`feelings.js`) are never set by hand. Storm wears on its nerves, a big spike
+  frightens it for a moment, each throw costs it some temper, and all of that heals. They
+  give ten moods: asleep, dozing, bothered, content, relieved, watchful, startled, scared,
+  cross, and hit. A face is numbers, so one turns into the next.
+- **Gentle:** it lies there, bothered, glancing at what nudged it. After too much of that it gets
+  up and lies down somewhere quieter.
+- **Lively:** spikes throw it, away from where they are and never into the words. It runs to the
+  calmest valley and keeps off places it was thrown. Left alone for 3 s it creeps back to look.
+- **The Weight Rule** (`body.js`). Nothing moves by itself. Every foot stands on its own spot and
+  steps when left behind, never more than two at once; the body hangs over them on a spring;
+  head, ears and tail follow late. It turns its head, it is never mirrored or squeezed flat.
+- **Song change:** it is startled, and the cover comes into focus as in `full`.
+- **Reduced motion:** it walks away slowly; it is never thrown, tilted or ducked.
+
 ### Motion
 
 The one authored moment is the song change: **the song comes into focus.**
@@ -355,9 +389,9 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 
 ## Do's and Don'ts
 
-- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo and fireplace styles); a black and white cover gives silver and grey; fall back to the owner's gradient only when there is no cover.
-- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. Solid roadside buildings (2026-12-20) then added 0.7 ms to city and road at 1080p, and 0.2 ms in the tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %).
-- **Do** keep text legible over anything: the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
+- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo, fireplace and cat styles); a black and white cover gives silver and grey; fall back to the owner's gradient only when there is no cover.
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. Solid roadside buildings (2026-12-20) then added 0.7 ms to city and road at 1080p, and 0.2 ms in the tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %). The cat scene, offscreen at 1080p: 60 fps, renderer 24 % and GPU process 40 % of one core (`full`, same test: 21 % and 37 %).
+- **Do** keep text legible over anything (`cat` has its own rule): the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.
 - **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).
 - **Don't** stand in for a missing cover with a gradient tile; let the text take its place.

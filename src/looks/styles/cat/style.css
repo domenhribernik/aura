@@ -1,0 +1,95 @@
+/* The `full` style by daylight: the same cover, words and curve on a light wall, moved
+   up to leave the cat room to jump. The words are ink instead of white. */
+
+.style-cat {
+  --ink: #4a3a30;
+  --ink-2: rgb(74 58 48 / 0.85);
+  --track: rgb(74 58 48 / 0.16);
+  --cover: min(33vh, 27vw);
+  --cover-centre: 27vh;
+}
+
+.style-cat .ridge,
+.style-cat .ridge-glow {
+  height: 100vh;
+}
+
+/* On a light wall a glow is a tint, not light. */
+.style-cat .ridge-glow {
+  mix-blend-mode: multiply;
+}
+
+.style-cat .cover > * {
+  box-shadow: 0 1.6vmin 4.5vmin rgb(92 68 50 / 0.24);
+}
+
+.style-cat .title {
+  font-size: clamp(1.25rem, min(7.4vh, 1rem + 3vw), 4.75rem);
+  padding-bottom: 0.18em;
+}
+
+.style-cat .meta {
+  font-size: clamp(0.875rem, min(2.8vh, 0.7rem + 0.9vw), 1.375rem);
+}
+
+.style-cat .progress {
+  margin-top: min(1.5rem, 2.6vh);
+}
+
+/* Narrow but lying down: still side by side, there is no height to spare. */
+@media (max-width: 899px) and (orientation: landscape) {
+  .style-cat .cover {
+    left: var(--cover-left);
+    top: calc(var(--cover-centre) - var(--cover) / 2);
+    margin-left: 0;
+  }
+
+  .style-cat .text {
+    left: calc(var(--cover-left) + var(--cover) + 4vw);
+    right: 8vw;
+    top: auto;
+    bottom: calc(100vh - var(--cover-centre) - var(--cover) / 2);
+    width: auto;
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .style-cat.is-empty .text,
+  .style-cat.is-no-art .text {
+    left: var(--cover-left);
+    top: var(--cover-centre);
+    bottom: auto;
+    width: auto;
+    margin-left: 0;
+    text-align: left;
+  }
+}
+
+@media (orientation: portrait) {
+  .style-cat {
+    --cover: min(54vw, 28vh);
+  }
+
+  .style-cat .cover {
+    top: 6vh;
+  }
+
+  .style-cat .text {
+    top: calc(6vh + var(--cover) + 3.4vh);
+  }
+
+  .style-cat.is-empty .text,
+  .style-cat.is-no-art .text {
+    top: 24vh;
+  }
+
+  .style-cat .title {
+    font-size: clamp(1.25rem, min(4.4vh, 7.4vw), 3.75rem);
+  }
+}
+
+@media (max-height: 420px) {
+  .style-cat .title {
+    -webkit-line-clamp: 1;
+  }
+}

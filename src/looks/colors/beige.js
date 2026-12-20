@@ -1,0 +1,8 @@
+export default {
+  about: 'clay, sand and oat, always',
+  palette: () => [
+    [0xc2, 0xa8, 0x86], // clay
+    [0xd9, 0xc6, 0xa4], // sand
+    [0xcf, 0xbe, 0x9f], // oat
+  ],
+};

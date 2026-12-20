@@ -16,20 +16,26 @@ aura -s synthwave                      # the cover as a neon sunset
 aura -s tokyo                          # a getaway through Tokyo at night
 aura -s vinyl                          # a record on a table, one for each song
 aura -s fireplace                      # a brick hearth at Christmas, the cover on the mantel
+aura -s cat                            # a brown cat that the visualizer bothers
 aura -k                                # open beside the terminal instead
 aura -h                                # every option
 ```
 
 | Flag | Choices |
 |---|---|
-| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display · `vinyl` a record player from above, the cover on the label · `fireplace` a fire in a brick hearth at Christmas, the cover on the mantel |
-| `-c`, `--colors` | `cover` from the album cover · `cava` blue, purple, pink · `wal` your pywal colours · `neon` pink, violet, cyan · `christmas` candlelight, amber, ember |
+| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display · `vinyl` a record player from above, the cover on the label · `cat` a round brown cat sitting on the visualizer, in soft daylight · `fireplace` a fire in a brick hearth at Christmas, the cover on the mantel |
+| `-c`, `--colors` | `cover` from the album cover · `beige` clay, sand, oat · `blush` light pink, cream, peach · `sage` sage, moss, straw · `cava` blue, purple, pink · `wal` your pywal colours · `neon` pink, violet, cyan · `christmas` candlelight, amber, ember |
 
 Every style has a visualizer made for it: the smooth curve in `full` and `bare`, a
 wireframe landscape in `synthwave`, the city skyline in `tokyo`, rings around the record
-in `vinyl`, a curtain of fairy lights in `fireplace`. The colours go with any of them: `synthwave` and `tokyo` start in `neon`,
-`fireplace` in `christmas`, the others in `cover`, and `-c` changes that. `aura -s synthwave -c cover` is a sunset in each
+in `vinyl`, a curtain of fairy lights in `fireplace`, the smooth curve again in `cat`, where it gives way under the cat's weight. The colours go with any of them: `synthwave` and `tokyo` start in `neon`,
+`fireplace` in `christmas`, `cat` in `beige`, the others in `cover`, and `-c` changes that. `aura -s synthwave -c cover` is a sunset in each
 song's colours.
+
+In `cat`, the spikes in the music set the cat's mood. Slow, gentle music nudges it and it
+sulks. Rock, electronic music and anything else with big spikes frightens it, throws it in
+the air and costs it its temper, and it runs to the calmest spot it can find. Every colour
+is kept soft there, and purple is left out: `aura -s cat -c blush` is light pink.
 
 `-k` is short for `--keep-terminal`, and `-h` for `--help`.
 
