@@ -25,7 +25,7 @@ export function buildings(w, unit) {
       if (i > 0) reach += Math.round(unit * 0.1 * hash(seed + 37));
       const width = Math.round(unit * (0.62 + 0.75 * hash(seed)));
       const across = clamp01((reach + width / 2) / (w / 2));
-      const height = (0.3 + 0.4 * hash(seed + 91)) * (1 - 0.25 * across) * (i % 5 === 2 ? 1.3 : 1);
+      const height = (0.4 + 0.34 * hash(seed + 91)) * (i % 5 === 2 ? 1.15 : 1);
       const left = side > 0 ? w / 2 + reach : w / 2 - reach - width;
       city.push({ side, x: Math.round(left), width, height: Math.min(0.94, height), across, seed });
       reach += width;
@@ -127,6 +127,14 @@ const bandAt = (values, across) => {
   return values[i] + (values[i + 1] - values[i]) * (at - i);
 };
 
+// How loud it is `across` the city, 0 (centre) … 1 (edge). Treble gets a lift.
+const levelAt = (values, across) => clamp01(bandAt(values, across) * (1.05 + 0.75 * across));
+
+// How far up a building the music starts, in px: about where the roofs beside
+// the road end (roadside.js), which climb toward the window's edges.
+export const roofline = (w, { x, width, height }, maxH) =>
+  Math.min(0.5 * height * maxH, 0.2 * Math.abs(x + width / 2 - w / 2));
+
 export default {
   bandsPerChannel: 48,
 
@@ -136,14 +144,16 @@ export default {
     const { city, behind, windows, tower, floor } = cityFor(view);
     ctx.clearRect(0, 0, w, h);
 
-    // A few windows are always on; the music switches on the rest from the street up.
+    // A few windows are always on; the music switches on the rest from the rooftops up.
     ctx.globalAlpha = 0.13;
     ctx.drawImage(windows, 0, 0);
     ctx.globalAlpha = presence;
     const tops = [];
-    for (const { side, x, width, height, across } of city) {
-      const level = clamp01(bandAt(side < 0 ? left : right, across) * (1.05 + 0.75 * across));
-      const lit = Math.min(Math.round((level * height * maxH) / floor), Math.floor((height * maxH) / floor) - 1) * floor;
+    for (const building of city) {
+      const { side, x, width, height, across } = building;
+      const level = levelAt(side < 0 ? left : right, across);
+      const from = roofline(w, building, maxH) * Math.min(1, level * 12);
+      const lit = Math.min(Math.round((from + level * (height * maxH - from)) / floor), Math.floor((height * maxH) / floor) - 1) * floor;
       if (lit <= 0) continue;
       ctx.drawImage(windows, x, h - lit, width, lit, x, h - lit, width, lit);
       tops.push([x, h - lit, width]);

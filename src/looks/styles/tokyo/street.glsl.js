@@ -3,8 +3,11 @@
 // `s` is in window heights from the vanishing point, as in cabin.js.
 import { FOCAL, HORIZON } from './cabin.js';
 import { LAMP_GAP } from './drive.js';
+import { PICTURES, SPOTS } from './paint.js';
+import { FLOOR, PLOTS, TALLEST } from './roadside.js';
 
 const f = (n) => n.toFixed(5);
+const SIGNS = [...SPOTS.tall, ...SPOTS.wide];
 
 // The street is drawn this far below the horizon; the dashboard hides the rest.
 export const BELOW = 0.2;
@@ -38,12 +41,17 @@ vec3 lin(vec3 c) { return c * c * (0.305 * c + 0.695); }
 export const STREET_FRAGMENT = `${COMMON}
 in vec2 vAt;
 out vec4 colour;
-uniform float uCurve, uRoll, uZoom, uTravel, uBass, uSkyMix, uPixel, uCityTall;
+uniform float uCurve, uRoll, uZoom, uTravel, uBass, uTreble, uSkyMix, uPixel, uCityTall;
 uniform vec2 uShift;
 uniform vec3 uHaze, uGlow, uTint, uPolice, uUnder;
 uniform vec4 uCoupe;
-uniform sampler2D uSky, uSkyBefore, uCity, uCityGlow;
+uniform sampler2D uSky, uSkyBefore, uCity, uCityGlow, uPictures;
+// The buildings, as roadside.js lists them: left side first, nearest first.
+uniform vec4 uPlace[${PLOTS * 2}]; // z0, z1, x0, x1
+uniform vec4 uShape[${PLOTS * 2}]; // height, hut, seed, the sign's width
+uniform vec4 uSign[${PLOTS * 2}];  // x, y, height, kind
 
+const vec4 SIGNS[${SIGNS.length}] = vec4[](${SIGNS.map((uv) => `vec4(${uv.map(f)})`).join(', ')});
 const vec3 LAMP = vec3(1.0, 0.52, 0.16);
 
 vec3 sky(vec2 s) {
@@ -78,6 +86,174 @@ float lamplight(float x, float y, float along) {
   return sum;
 }
 
+// ── Buildings along the expressway ─────────────────────────────────────────
+// Solid boxes, met by a line of sight that bends with the road: at z metres
+// ahead it is ray.x * z - bend * z² to the side and EYE_H + ray.y * z up.
+// The left side is worked out as a mirror image of the right.
+float sat(float v) { return clamp(v, 0.0, 1.0); }
+// How much of a pixel, w wide, lies between lo and hi.
+float band(float v, float lo, float hi, float w) { return sat((v - lo) / w + 0.5) * sat((hi - v) / w + 0.5); }
+
+// The first wall of a box the ray meets. Returns how much of the pixel it
+// fills; z is how far it is, and front says it is the wall facing you.
+float solid(vec2 ray, float bend, float px, vec4 at, float low, float high, out float z, out bool front) {
+  float za = max(at.x, 1.0), zb = at.y;
+  float xa = (ray.x - bend * za) * za, xb = (ray.x - bend * zb) * zb;
+  z = za;
+  front = true;
+  float cover = xa > xb
+    ? sat((xa - at.z) / (px * za) + 0.5) * sat((at.w - xb) / (px * zb) + 0.5)
+    : sat((xb - at.z) / (px * zb) + 0.5) * sat((at.w - xa) / (px * za) + 0.5);
+  if (zb <= za || cover <= 0.0) return 0.0;
+  float wall = clamp(xa, at.z, at.w);
+  if (wall != xa) {
+    front = false;
+    float run = xb - xa;
+    z = mix(za, zb, sat((wall - xa) / (abs(run) < 1e-4 ? 1e-4 : run)));
+    float slope = ray.x - 2.0 * bend * z;
+    if (abs(slope) > 1e-4) z = clamp(z - ((ray.x - bend * z) * z - wall) / slope, za, zb);
+  }
+  return cover * band(EYE_H + ray.y * z, low, high, px * z);
+}
+// Lamp light on an upright wall; n is the way it faces, as (x, z).
+float walllight(float x, float y, float along, vec2 n) {
+  float dz = mod(along + ${f(LAMP_GAP / 2)}, ${f(LAMP_GAP)}) - ${f(LAMP_GAP / 2)};
+  float sum = 0.0;
+  for (int i = -1; i < 2; i++) {
+    vec3 d = vec3(4.9 - x, 9.0 - y, -dz + float(i) * ${f(LAMP_GAP)});
+    sum += max(0.0, dot(vec2(d.x, d.z), n)) / pow(dot(d, d), 1.5);
+  }
+  return 81.0 * sum * smoothstep(12.0, 6.0, y);
+}
+// A wall so many metres wide, at u metres along it and y up. w: a pixel there.
+vec3 facade(float u, float y, float wide, float height, bool front, float seed, vec2 w, vec3 light) {
+  float kind = hash(seed * 91.0 + 2.0);
+  vec3 skin = mix(vec3(0.085, 0.08, 0.1), vec3(0.06, 0.065, 0.11), kind) * (0.75 + 0.6 * hash(seed * 57.0));
+  // Tiles and rain stains, then a line at every floor and a cap along the roof.
+  skin *= 0.82 + 0.36 * noise(vec2(u * 0.9 + seed * 40.0, y * 0.22));
+  float floors = (y - height + 0.9) / ${f(FLOOR)}; // counted down from the roof
+  float ledge = band(fract(floors + 0.5), 0.46, 0.54, w.y / ${f(FLOOR)} + 0.01);
+  skin *= 1.0 + 0.5 * ledge * step(y, height - 1.3);
+  float cap = band(y, height - 0.45, height + 1.0, w.y);
+  skin *= 1.0 + 0.9 * cap;
+  vec3 c = skin * light;
+
+  // Windows: rows of them toward the road, fewer on the wall facing you.
+  float each = front ? 2.9 : kind > 0.55 ? 2.1 : 2.7;
+  float count = floor((wide - 0.9) / each);
+  float column = (u - (wide - count * each) * 0.5) / each;
+  bool bare = front && hash(seed * 23.0) < 0.4; // only one column, by the stairs
+  float first = bare ? floor(count * 0.5) : 0.0, last = bare ? first + 1.0 : count;
+  float row = floor(floors);
+  if (column > first && column < last && y < height - 0.9) {
+    vec2 id = vec2(floor(column), row), in2 = vec2(fract(column), fract(floors));
+    vec2 soft = w / vec2(each, ${f(FLOOR)}) + 0.015;
+    float r1 = hash2(id + seed * 71.0 + (front ? 31.0 : 0.0)), r2 = hash2(id.yx + seed * 37.0 + 5.0);
+    vec4 hole = front ? vec4(0.3, 0.7, 0.36, 0.78) : vec4(0.14, 0.86, 0.3, 0.8);
+    float pane = band(in2.x, hole.x, hole.y, soft.x) * band(in2.y, hole.z, hole.w, soft.y);
+    // The frame down the middle.
+    pane *= 1.0 - 0.75 * band(in2.x, 0.485, 0.515, soft.x) * step(soft.x, 0.2);
+    // Rooms in use. They keep still: only the skyline plays the music.
+    float on = step(0.66, r1);
+    vec3 lamp = mix(vec3(1.0, 0.6, 0.28), mix(vec3(0.55, 0.8, 1.0), uGlow, 0.35), step(0.62, r2));
+    // Brightest under the ceiling, with a curtain drawn over part of some.
+    float room = (0.3 + 0.55 * r2) * mix(0.55, 1.15, in2.y);
+    room *= mix(1.0, 0.45, step(0.5, hash2(id + seed * 13.0)) * step(in2.x, 0.3 + 0.35 * r2));
+    vec3 glass = skin * light * 0.2 + uTint * 0.018;
+    c = mix(c, mix(glass, lamp * room, on), pane);
+  }
+  return c;
+}
+
+// Everything on both sides of the road, in front of what is behind.
+vec3 roadside(vec2 s, vec3 behind) {
+  float px = uPixel / FOCAL;
+  vec3 sum = vec3(0.0);
+  float left = 1.0; // of the pixel
+  for (int i = 0; i < 2; i++) {
+    float dir = (s.x < 0.0) == (i == 0) ? -1.0 : 1.0;
+    vec2 ray = vec2(s.x * dir, s.y) / FOCAL;
+    float bend = uCurve * dir;
+    for (int k = 0; k < ${PLOTS}; k++) {
+      int n = dir < 0.0 ? k : k + ${PLOTS};
+      vec4 at = uPlace[n];
+      if (at.y <= 1.5) continue;
+      float za = max(at.x, 1.0);
+      float ya = EYE_H + ray.y * za;
+      if (ya > ${f(TALLEST)} || ya < -0.5) break;
+      float xa = (ray.x - bend * za) * za, xb = (ray.x - bend * at.y) * at.y;
+      if (max(xa, xb) < at.z - 2.5 || min(xa, xb) > at.w + 1.0) continue;
+
+      vec4 shape = uShape[n], sign = uSign[n];
+      float here = 1.0 - smoothstep(340.0, 395.0, at.x);
+      vec3 far = uHaze * 0.09 + uTint * 0.16; // what the distance fades to
+      float z;
+      bool front;
+
+      if (sign.w > -0.5) {
+        vec4 uv = SIGNS[int(sign.w)];
+        bool upright = sign.w < ${f(SPOTS.tall.length - 0.5)};
+        float wide = shape.w * 0.5;
+        float zs = at.x + (upright ? 0.5 : 0.9);
+        if (zs > 1.5) {
+          float shine = 2.1 * exp(-zs / 210.0) * (0.8 + 0.5 * uTreble * shape.z);
+          float hit = solid(ray, bend, px, vec4(zs, zs + 0.4, sign.x - wide, sign.x + wide), sign.y, sign.y + sign.z, z, front) * here;
+          if (hit > 0.0) {
+            vec2 in2 = vec2(((ray.x - bend * z) * z - sign.x) / wide * dir, 1.0 - (EYE_H + ray.y * z - sign.y) / sign.z);
+            in2.x = clamp(in2.x * 0.5 + 0.5, 0.0, 1.0);
+            float lod = log2(max(1.0, px * z / sign.z * (uv.w - uv.y) * ${f(PICTURES)}));
+            vec3 c = front
+              ? lin(textureLod(uPictures, mix(uv.xy, uv.zw, vec2(in2.x, sat(in2.y))), lod).rgb) * shine
+              : lin(textureLod(uPictures, (uv.xy + uv.zw) * 0.5, 6.0).rgb) * 0.25;
+            sum += left * hit * c;
+            left *= 1.0 - hit;
+          }
+          // What holds it: brackets to the wall, or legs on the roof.
+          float x = (ray.x - bend * (zs + 0.2)) * (zs + 0.2), y = EYE_H + ray.y * (zs + 0.2), w = px * zs;
+          float arm = upright
+            ? band(x, sign.x, at.z + 0.1, w) * max(band(y, sign.y + sign.z * 0.14, sign.y + sign.z * 0.14 + 0.14, w), band(y, sign.y + sign.z * 0.84, sign.y + sign.z * 0.84 + 0.14, w))
+            : band(abs(x - sign.x), wide * 0.7, wide * 0.7 + 0.16, w) * band(y, shape.x - 0.1, sign.y + 0.1, w);
+          sum += left * arm * here * mix(vec3(0.008, 0.007, 0.014), far, 0.85 * (1.0 - exp(-zs / 150.0)));
+          left *= 1.0 - arm * here;
+        }
+      }
+
+      for (int part = 0; part < 2; part++) {
+        // The building, then the hut on its roof.
+        if (part == 1 && shape.y <= 0.0) break;
+        vec4 box = part == 0 ? at : vec4(at.x + 3.2, at.y - 3.0, mix(at.z, at.w, 0.3), mix(at.z, at.w, 0.75));
+        float low = part == 0 ? -1.0 : shape.x - 0.1, high = part == 0 ? shape.x : shape.x + shape.y;
+        float hit = solid(ray, bend, px, box, low, high, z, front) * here;
+        if (hit <= 0.0) continue;
+        float y = min(EYE_H + ray.y * z, high), x = clamp((ray.x - bend * z) * z, box.z, box.w);
+        float u = front ? x - box.z : z - box.x;
+        vec2 w = vec2(front ? px * z : px * z / max(0.02, abs(ray.x - 2.0 * bend * z)), px * z);
+        // The lamps light the side toward the road; the wall facing you has
+        // only the night sky, and the haze of the street at its foot.
+        vec3 light = front
+          ? uTint * 1.1 + uHaze * 0.16 * exp(-y / 4.0) + LAMP * walllight(x, y, z + uTravel + (dir < 0.0 ? 0.0 : ${f(LAMP_GAP / 2)}), vec2(0.0, -1.0)) * 1.2
+          : uTint * 0.5 + LAMP * walllight(x, y, z + uTravel + (dir < 0.0 ? 0.0 : ${f(LAMP_GAP / 2)}), vec2(-1.0, 0.0)) * 1.9;
+        light += uPolice * 0.25 * exp(-z / 60.0);
+        vec3 c;
+        if (part == 0) {
+          c = facade(u, y, front ? box.w - box.z : box.y - box.x, high, front, shape.z, w, light);
+          if (sign.w > -0.5 && sign.w < ${f(SPOTS.tall.length - 0.5)} && !front) {
+            // An upright sign colours the wall it hangs on.
+            vec4 uv = SIGNS[int(sign.w)];
+            vec3 tint = lin(textureLod(uPictures, (uv.xy + uv.zw) * 0.5, 6.0).rgb);
+            c += tint * 0.22 * exp(-u / 2.2) * smoothstep(-1.5, 1.5, y - sign.y) * smoothstep(1.5, -1.5, y - sign.y - sign.z);
+          }
+        } else c = vec3(0.07, 0.068, 0.09) * light;
+        c = mix(c, far, (1.0 - exp(-z / 150.0)) * 0.85);
+        sum += left * hit * c;
+        left *= 1.0 - hit;
+      }
+      if (left < 0.01) return sum;
+    }
+  }
+  return sum + left * behind;
+}
+
 void main() {
   vec2 s = vec2((vAt.x * 2.0 - 1.0) * uHalf, UP - STREET * (1.0 - vAt.y));
   float cr = cos(uRoll), sr = sin(uRoll);
@@ -91,34 +267,6 @@ void main() {
   c += uHaze * (0.5 * exp(-abs(s.y) * 30.0) + 0.16 * exp(-abs(s.y) * 8.0)) * (0.75 + 0.5 * uBass);
 
   float a = s.x / FOCAL;
-  float side = 0.0, z = 1e5, w;
-
-  // Buildings along the expressway.
-  for (int i = 0; i < 2; i++) {
-    float dir = i == 0 ? -1.0 : 1.0;
-    float zb = beside(a, dir * 21.0, uCurve);
-    if (zb > 420.0) continue;
-    float y = EYE_H + s.y / FOCAL * zb;
-    float along = zb + uTravel;
-    float plot = floor(along / 17.0);
-    float seed = hash(plot + (dir > 0.0 ? 51.0 : 0.0));
-    float inPlot = fract(along / 17.0);
-    float top = mix(2.5, 12.0, seed * seed) + (seed > 0.86 ? 6.0 : 0.0);
-    if (seed < 0.13 || inPlot > 0.93) continue;
-    float cover = clamp((top - y) / (zb / FOCAL * uPixel) + 0.5, 0.0, 1.0);
-    if (cover <= 0.0) continue;
-    vec3 wall = mix(vec3(0.006, 0.005, 0.014), uTint * 0.03, seed);
-    vec2 cell = vec2(along / 1.9, y / 1.6);
-    float fine = max(fwidth(cell.x), fwidth(cell.y));
-    vec2 id = floor(cell), in2 = fract(cell);
-    float lit = step(0.68, hash2(id + seed * 71.0));
-    float pane = smoothstep(0.12, 0.2, in2.x) * smoothstep(0.88, 0.8, in2.x) * smoothstep(0.2, 0.3, in2.y) * smoothstep(0.85, 0.75, in2.y);
-    vec3 warmth = mix(vec3(1.0, 0.62, 0.3), mix(vec3(0.5, 0.8, 1.0), uGlow, 0.4), step(0.55, hash2(id.yx + plot)));
-    wall += warmth * mix(lit * pane * (0.25 + 0.5 * hash2(id)), 0.07, smoothstep(0.4, 1.1, fine));
-    wall += LAMP * 0.012 * lamplight(dir * 12.0, y, along);
-    float fog = 1.0 - exp(-zb / 150.0);
-    c = mix(c, mix(wall, uHaze * 0.26, fog * 0.85), cover);
-  }
 
   if (s.y < 0.0) {
     float zg = EYE_H * FOCAL / -s.y;
@@ -166,8 +314,8 @@ void main() {
     } else {
       c = mix(vec3(0.004, 0.003, 0.01), uHaze * 0.3, fog);
     }
-
   }
+  c = roadside(s, c);
 
   // The barriers, with a rail on top that catches the lamps.
   for (int i = 0; i < 2; i++) {

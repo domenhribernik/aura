@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cabin } from '../src/looks/styles/tokyo/cabin.js';
+import { FOCAL, cabin } from '../src/looks/styles/tokyo/cabin.js';
 import { LAMP_GAP, createDrive, lampsAhead, sweep } from '../src/looks/styles/tokyo/drive.js';
 import { wrap } from '../src/looks/styles/tokyo/paint.js';
 import { createStreet } from '../src/looks/styles/tokyo/street.js';
-import { buildings } from '../src/looks/styles/tokyo/skyline.js';
+import { PLOT, PLOTS, TALLEST, building, createRoadside } from '../src/looks/styles/tokyo/roadside.js';
+import { EYE, ROADSIDE } from '../src/looks/styles/tokyo/street.glsl.js';
+import { buildings, roofline } from '../src/looks/styles/tokyo/skyline.js';
 
 const SIZES = [[480, 320], [480, 1080], [540, 1080], [600, 1036], [960, 1080], [953, 516], [953, 1036], [1280, 800], [1920, 1080], [3440, 1440]];
 const drivenFor = (seconds, input, drive = createDrive(() => 0.5)) => {
@@ -125,7 +127,7 @@ test('everything in the street fits its buffer and is a real number', () => {
     drive.step({ dt: 16, bass: 0.7, kick: i % 30 === 0, playing: true, calm: false });
     if (i % 7) continue;
     const gantry = 300 - (i % 300);
-    const { data, count, beyond, box } = street.frame({ drive, haze: [0.5, 0.1, 0.4], bass: 1, treble: 1, gantry, time: i / 60, calm: false });
+    const { data, count, beyond, box } = street.frame({ drive, haze: [0.5, 0.1, 0.4], bass: 1, gantry, time: i / 60, calm: false });
     assert.ok(count > 20 && count < street.most && beyond <= count, `${count}`);
     assert.ok(box[0] < box[2] && box[1] < box[3]);
     assert.ok(data.subarray(0, count * street.fields).every(Number.isFinite), `frame ${i}`);
@@ -143,4 +145,79 @@ test('the skyline fills the width without one building over another', () => {
     assert.ok(Math.max(...city.map((b) => b.x + b.width)) >= w);
     assert.ok(city.every((b) => b.height > 0.1 && b.height < 1));
   }
+});
+
+const everyBuilding = [-1, 1].flatMap((side) => Array.from({ length: 2000 }, (_, n) => building(n, side)));
+
+test('roadside buildings are solid, on their own plot and clear of the road', () => {
+  const standing = everyBuilding.filter(Boolean);
+  assert.ok(standing.length > 3300 && standing.length < 3700, `${standing.length}`);
+  for (const { x0, x1, z0, z1, height, hut } of standing) {
+    assert.ok(x1 - x0 >= 9 && z1 - z0 >= 9, 'as deep as it is wide');
+    assert.ok(z0 > 0 && z1 < PLOT, 'a gap to the next one');
+    assert.ok(x0 > ROADSIDE + 8 && height > 3 && height + hut <= TALLEST);
+  }
+});
+
+test('every roadside sign hangs on a building or stands on its roof', () => {
+  const signed = everyBuilding.filter((b) => b?.sign);
+  assert.ok(signed.length > 1000, `${signed.length}`);
+  const kinds = new Set();
+  for (const { x0, x1, height, sign } of signed) {
+    kinds.add(sign.kind);
+    const [left, right] = [sign.x - sign.wide / 2, sign.x + sign.wide / 2];
+    if (sign.kind < 8) {
+      assert.ok(right < x0 && x0 - right < 0.3 && left > ROADSIDE + 2, 'at the corner');
+      assert.ok(sign.y > 1 && sign.y + sign.high < height, 'no higher than the wall');
+    } else {
+      assert.ok(left >= x0 && right <= x1 && sign.y > height && sign.y < height + 1, 'on the roof');
+    }
+    assert.ok(sign.y + sign.high <= TALLEST);
+  }
+  assert.equal(kinds.size, 12);
+  everyBuilding.slice(1).forEach((b, i) => {
+    if (b?.sign && everyBuilding[i]?.sign) assert.notEqual(b.sign.kind, everyBuilding[i].sign.kind, `${i}: twins`);
+  });
+});
+
+test('a building keeps its place and looks as you drive up to it', () => {
+  const roadside = createRoadside();
+  const copy = ({ place, shape, sign }) => [place, shape, sign].map((a) => [...a]);
+  const before = copy(roadside(PLOT * 900 + 1));
+  const after = copy(roadside(PLOT * 901 + 3));
+  for (const side of [0, PLOTS]) {
+    for (let i = 1; i < PLOTS; i++) {
+      const [was, is] = [(side + i) * 4, (side + i - 1) * 4];
+      assert.deepEqual(after[1].slice(is, is + 4), before[1].slice(was, was + 4));
+      assert.deepEqual(after[2].slice(is, is + 4), before[2].slice(was, was + 4));
+      if (before[0][was + 1] === 0) continue;
+      assert.ok(Math.abs(before[0][was] - after[0][is] - PLOT - 2) < 1e-3);
+    }
+  }
+});
+
+test('the skyline can be seen over the roadside roofs', () => {
+  // A straight road: how much of the city's width has its music above the roofs?
+  const [w, h] = [1920, 1080];
+  const maxH = h * 0.4 * 0.95;
+  let moving = 0;
+  let all = 0;
+  for (let distance = 0; distance < 3000; distance += 41) {
+    const first = Math.floor(distance / PLOT);
+    for (const b of buildings(w, maxH * 0.115)) {
+      const a = Math.abs(b.x + b.width / 2 - w / 2) / h / FOCAL;
+      if (a * FOCAL > 0.8) continue; // behind the pillars
+      let roof = 0;
+      for (let i = 0; i < PLOTS; i++) {
+        const p = building(first + i, b.side);
+        const z = (first + i) * PLOT - distance;
+        if (!p || a * (z + p.z1) < p.x0 || a * (z + p.z0) > p.x1) continue;
+        roof = Math.max(roof, ((p.height - EYE) / Math.max(1, z + p.z0, p.x0 / a)) * FOCAL * h);
+      }
+      const from = roofline(w, b, maxH);
+      all += b.width;
+      if (from + 0.6 * (b.height * maxH - from) > roof + 8) moving += b.width;
+    }
+  }
+  assert.ok(moving / all > 0.75, `${moving / all}`);
 });

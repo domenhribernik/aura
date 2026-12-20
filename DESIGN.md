@@ -187,7 +187,7 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
   columns beside the centre stay flat. A kick sends a band of light down it in
   850 ms. Paused: 0.9 rows a second, sinking flat (1.2 s time constant).
 - **Skyline** (`tokyo`): a night city, one band a building, bass in
-  the middle, left channel on the left. Windows light from the street up in whole
+  the middle, left channel on the left. Windows light from the roofline beside the road up, in whole
   floors, colour 1 at the foot to colour 3 at the top; 13 % of their light is always
   on. Tokyo Tower in the centre climbs with the bass and is always orange.
 - **Ripple** (`vinyl`): 24 bands per channel bent into one closed line,
@@ -240,6 +240,15 @@ beacons move over a 3D cabin, whose folds are inked and whose shadows fall half 
 - **Right-hand drive.** Display left of centre, wheel and dials right.
 - **The car ahead** is 3D too (`coupe.glsl.js`): an orange wide-body with a wing, four
   ring lamps and neon under its sills. It slides through the bends and smokes its tyres.
+- **The Solid Building Rule.** Roadside buildings are boxes with every wall you could see
+  from the road, a gap to the next one, and often a hut on the roof. Lamps warm the side
+  toward the road; the wall facing you has the dusk hue. Every sign hangs on a wall or stands on a
+  roof. *(The owner turned down flat fronts on 2026-12-20.)*
+- **The Open Skyline Rule.** The visualizer shows over the roofs: the road is an expressway
+  on stilts, so buildings stand one to three floors above it, never more. A test
+  keeps three quarters of the city's width moving in view. Only the city plays the music:
+  a third of the near windows are lit, and they never change. *(The owner could not see the
+  visualizer past taller buildings, and found near windows lighting to it too much, 2026-12-20.)*
 - **The Fogged Mirror Rule.** Nothing in the mirror has a shape. It is misted glass with
   red and blue soaking through it, spilling a little onto the roof.
 - **The charm** on the mirror is a 交通安全 omamori, "traffic safety", with a brass
@@ -265,7 +274,8 @@ dragged, except the dials' one move.
 
 **How it stays cheap.** The cabin's shape is ray-marched once per window size, 16
 samples over 16 frames; each frame only lights it. Only the car ahead is marched live,
-in the small part of the window it covers. Without WebGL 2 the window falls back to
+in the small part of the window it covers. `roadside.js` lists 24 plots a side, and the
+street shader meets them as plain boxes, nearest first. Without WebGL 2 the window falls back to
 the `full` look.
 
 ### The vinyl scene (`--style vinyl`)
@@ -346,7 +356,7 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 ## Do's and Don'ts
 
 - **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo and fireplace styles); a black and white cover gives silver and grey; fall back to the owner's gradient only when there is no cover.
-- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %).
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. Solid roadside buildings (2026-12-20) then added 0.7 ms to city and road at 1080p, and 0.2 ms in the tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %).
 - **Do** keep text legible over anything: the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.
 - **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).

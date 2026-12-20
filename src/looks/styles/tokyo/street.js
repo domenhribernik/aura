@@ -1,4 +1,4 @@
-// The lights, signs and cars outside, as a list of quads for street.glsl.js.
+// The lamps, cars and expressway signs outside, as a list of quads for street.glsl.js.
 // Works out where each is this frame and how it looks through the windscreen.
 import { FOCAL } from './cabin.js';
 import { MIDDLE } from './coupe.glsl.js';
@@ -19,7 +19,6 @@ const RED = [1, 0.035, 0.03];
 const BLUE = [0.05, 0.18, 1];
 const POLE = [0.008, 0.007, 0.014];
 const LAMP_HIGH = 9;
-const SIGN_GAP = 14;
 
 const hash = (n) => {
   const v = Math.sin(n * 91.7 + 4.1) * 43758.5453;
@@ -31,7 +30,7 @@ export function createStreet() {
   let items = [];
 
   // view: { curve, roll, zoom, shift } as the street shader has them.
-  function frame({ drive, haze, bass, treble, gantry, time, calm }) {
+  function frame({ drive, haze, bass, gantry, time, calm }) {
     items = [];
     const view = { zoom: 1 - 0.012 * drive.bounce, shift: 0.0028 * drive.bounce + (calm ? 0 : 0.0012 * Math.sin(time * 9)) };
     const [cr, sr] = [Math.cos(drive.roll), Math.sin(drive.roll)];
@@ -79,27 +78,6 @@ export function createStreet() {
         solid([post, LAMP_HIGH - 0.95, z], [side * 5.1, LAMP_HIGH + 0.05, z], 0.08);
         light(side * 4.9, LAMP_HIGH, z, 2.7, AMBER, 2.5);
         reflection(side * 4.9, LAMP_HIGH, z, 0.75, AMBER, 1.1);
-      }
-    }
-
-    // Signs on the rooftops.
-    const first = Math.ceil(drive.distance / SIGN_GAP);
-    for (let i = 0; i < 18; i++) {
-      const n = first + i;
-      const z = n * SIGN_GAP - drive.distance;
-      const side = n % 2 ? 1 : -1;
-      const h = hash(n);
-      if (h < 0.16 || z < 8) continue;
-      const tall = hash(n + 50) < 0.66;
-      const x = side * (10.5 + 6 * hash(n + 9));
-      const strength = 2.1 * fog(z) * (0.8 + 0.5 * treble * h);
-      const shade = [strength, strength, strength];
-      if (tall) {
-        const uv = SPOTS.tall[Math.floor(hash(n + 3) * SPOTS.tall.length)];
-        picture(z, x, 2.2 + 2.6 * h, 1.75, 6.6, uv, shade);
-      } else {
-        const uv = SPOTS.wide[Math.floor(hash(n + 3) * SPOTS.wide.length)];
-        picture(z, x, 5 + 3 * h, 6.6, 2.4, uv, shade);
       }
     }
 

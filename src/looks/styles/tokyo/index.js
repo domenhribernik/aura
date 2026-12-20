@@ -3,6 +3,7 @@
 // dashboard, and the visualizer is the city ahead.
 //   cabin.js     where things are      drive.js   how the cars move
 //   paint.js     pictures drawn flat   street.js  lights, signs and smoke
+//   roadside.js  the buildings along it
 //   *.glsl.js    the world outside, the car ahead and the cabin, as shaders
 import { createCoverScene } from '../../../renderer/cover.js';
 import { approach } from '../../../renderer/motion.js';
@@ -15,6 +16,7 @@ import { program, target, texture, upload } from '../../../renderer/gl.js';
 import { BAKE_FRAGMENT, INK_FRAGMENT, LIGHT_FRAGMENT, SAMPLES } from './interior.glsl.js';
 import { SIGN_TEXT, lightOf, loadFonts, paintCharm, paintDials, paintGantry, paintPicture, paintPictures, paintSky } from './paint.js';
 import { BELOW, SPRITE_FRAGMENT, SPRITE_VERTEX, STREET_FRAGMENT } from './street.glsl.js';
+import { createRoadside } from './roadside.js';
 import { createStreet } from './street.js';
 
 const MOST_PIXELS = 1920 * 1200; // drawn smaller and stretched beyond this
@@ -34,6 +36,7 @@ function createScene(stage) {
 
   const drive = createDrive();
   const street = createStreet();
+  const roadside = createRoadside();
   const art = Object.fromEntries(['sky', 'skyBefore', 'picture', 'dials', 'charm', 'pictures'].map((k) => [k, document.createElement('canvas')]));
   const song = { image: null, palette: null, title: '', meta: '', playing: false, empty: true, time: null };
 
@@ -306,7 +309,8 @@ function createScene(stage) {
       const wash = 0.5 * drive.chase + 2.2 * near;
       const police = [wash * beacons[0], 0.04 * wash * (beacons[0] + beacons[1]), wash * 1.3 * beacons[1]];
 
-      const { data, count, beyond, view, box } = street.frame({ drive, haze: colours.haze, bass, treble, gantry, time: t, calm });
+      const { data, count, beyond, view, box } = street.frame({ drive, haze: colours.haze, bass, gantry, time: t, calm });
+      const { place, shape, sign } = roadside(drive.distance);
       pass(
         kit.outside,
         kit.street,
@@ -321,6 +325,10 @@ function createScene(stage) {
           uShift: [drive.curve * 160, view.shift],
           uTravel: drive.distance,
           uBass: bass,
+          uTreble: treble,
+          uPlace: place,
+          uShape: shape,
+          uSign: sign,
           uSkyMix: skyMix,
           uPixel: pixel,
           uHaze: colours.haze,
@@ -328,7 +336,7 @@ function createScene(stage) {
           uTint: colours.tint,
           uPolice: police,
         },
-        { uSky: kit.sky, uSkyBefore: kit.skyBefore, uCity: kit.city, uCityGlow: kit.cityGlow },
+        { uSky: kit.sky, uSkyBefore: kit.skyBefore, uCity: kit.city, uCityGlow: kit.cityGlow, uPictures: kit.pictures },
       );
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
