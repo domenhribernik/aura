@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@fontsource-variable/m-plus-1": "^5.3.2",
+    "@fontsource-variable/m-plus-1-code": "^5.3.2",
     "@fontsource/besley": "^5.3.1",
     "@fontsource/figtree": "^5.3.1",
     "@fontsource/nunito": "^5.3.1",

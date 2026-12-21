@@ -202,6 +202,12 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
 - **Ridge by daylight** (`cat`): the Ridge above, in the same motion, filled 0.8 fading to 0.3 with
   a 2px edge in a deeper tone, at most 36 % of the window high. It flattens by 85 % under the
   cat, over about a cat's width, so the cat rests on it. Its glow multiplies instead of adding.
+- **Code** (`late-night`): a page of code, every line on a curve of its own, bass in the middle. The
+  sound comes in at the lowest lines and rolls up, 46 ms a line; the lowest three move with the
+  beat itself. A line rises at most 52 % of the code’s height and 16 % of its width, half that at the top, and the one
+  being typed only 16 % of it, so that it can be read. Lines in front hide what is behind them.
+  Flat code is at 42 %; where it is lifted it is at full light, tinted with the song's colour, on a
+  1.5px line with a little light below it. In silence it is an ordinary page of code.
 - **Pool** (`cafe`): the 48 bands averaged to 12 swells a side, bass in the middle, treble lifted
   up to 1.7 times, smoothed twice with their neighbours and once more in time (rise 80 ms, fall
   420 ms). Two slow waves (23 s and 37 s) keep it alive in silence. Opaque: a lip 1.6vh thick in
@@ -377,6 +383,37 @@ found the wave too cartoonish, the colours flashy and the cat clunky, 2026-12-20
 - **Song change:** it is startled, and the cover comes into focus as in `full`.
 - **Reduced motion:** it walks away slowly; it is never thrown, tilted or ducked.
 
+### The late-night scene (`--style late-night`)
+
+A programmer's desk, late: it is quiet, no one else is awake, and the music is on. It brings
+`cover`. *(The owner asked for late-night coding, with a way of its own to pause and to skip.
+A Claude jumping on the curve was tried and taken out: something that jumps on the curve is what
+`cat` is. The code itself plays the music instead, 2026-12-21.)*
+
+- **The Screen Rule.** The song and the music are on the screen and nowhere else. They are
+  drawn as a screen draws them, so they can be flat; everything round the
+  screen is a photograph (path-traced, `tools/late-night`), as in the fireplace.
+- **The screen lights the room**, in three upright strips in the song's colours, each as bright as
+  what is on it: treble, bass, treble. The lamp and the town keep still.
+- **The town is asleep:** about one window in twenty is lit, and none ever changes.
+- **The code is aura's own**, read back from the running functions. Up to three files side by side,
+  always the same ones for a song. One line is being typed, six
+  letters at once on every beat.
+- **Skipped:** the cursor grows as tall as the screen (130 ms) and sweeps once round it, out at one
+  side and in at the other (780 ms). The code heaps up before it, and the old song goes out in a
+  stretch of light and loose characters. To the song before: the other way. The room goes dark
+  behind it. **Played to its end:** the old song scrolls off in 720 ms. Then the title is typed, the
+  cover loads in twelve steps and the code comes down (900 ms).
+- **Paused:** the last waves roll out at the top and the code lies flat. The screen dims to a fifth of
+  its light and the night outside comes forward, as it does when eyes get used to the dark. INSERT
+  becomes NORMAL and the cursor breathes. **Nothing playing:** the same.
+- **Type:** M PLUS 1 Code, the usual face's fixed-width sister, so Japanese titles fit in.
+- **Windows of any shape:** below 0.72 (width : height) the monitor stands upright, in a room
+  rendered for it. Height left over goes to the desk and the sky.
+- **Reduced motion:** the lines move together, less than half as high; songs cross-fade; no sweep,
+  scroll, flying letters or typed titles.
+- Without WebGL 2 the screen stands in the dark, without code.
+
 ### The cafe scene (`--style cafe`)
 
 For clients: a wall painted in the shop's colour, on a TV. It looks like the shop's own sign,
@@ -425,7 +462,7 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 ## Do's and Don'ts
 
 - **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo, fireplace, cat and cafe styles); a black and white cover gives silver and grey; fall back to the owner's gradient only when there is no cover.
-- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. Solid roadside buildings (2026-12-20) then added 0.7 ms to city and road at 1080p, and 0.2 ms in the tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %). The cat scene, offscreen at 1080p: 60 fps, renderer 24 % and GPU process 40 % of one core (`full`, same test: 21 % and 37 %). The cafe scene, offscreen at 4K: 59 fps, and 60 while it floods (`full`, same test: 58); with a canvas as large as the window it was 37.
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. Solid roadside buildings (2026-12-20) then added 0.7 ms to city and road at 1080p, and 0.2 ms in the tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %). The cat scene, offscreen at 1080p: 60 fps, renderer 24 % and GPU process 40 % of one core (`full`, same test: 21 % and 37 %). The cafe scene, offscreen at 4K: 59 fps, and 60 while it floods (`full`, same test: 58); with a canvas as large as the window it was 37. The late-night scene, offscreen at 1080p: 60 fps, also while a song is swept away, renderer 28 % and GPU process 47 % of one core (`full`, same test: 22 % and 42 %).
 - **Do** keep text legible over anything (`cat` has its own rule): the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads. The one exception is a style with settings, which has sliders beside the ×; `--tv` hides both.
 - **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).

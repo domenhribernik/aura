@@ -1,0 +1,185 @@
+@import '../../../../node_modules/@fontsource-variable/m-plus-1-code/index.css';
+
+/* A desk at night. index.js draws the room and says where its screen is: --left, --top,
+   --wide and --high. Everything else is on that screen. */
+
+.style-late-night {
+  --mono: 'M PLUS 1 Code Variable', 'Noto Sans Mono CJK JP', monospace;
+  --panel: #0d0f16;
+  --accent: #8f9fe8;
+  --cover: calc(var(--high) * 0.36);
+  --pad: calc(var(--high) * 0.062);
+  background: #020203;
+}
+
+.style-late-night .backdrop {
+  display: none;
+}
+
+.style-late-night .room {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+
+.style-late-night .room.is-lit {
+  opacity: 1;
+}
+
+.style-late-night .panel,
+.style-late-night .now,
+.style-late-night .ridge,
+.style-late-night .ridge-glow {
+  position: fixed;
+  inset: auto;
+  left: var(--left);
+  top: var(--top);
+  width: var(--wide);
+  height: var(--high);
+}
+
+.style-late-night .now {
+  overflow: hidden;
+}
+
+/* The glass: a little of the lamp in it, and never quite black. */
+.style-late-night .panel {
+  background:
+    radial-gradient(60% 55% at 4% 0%, rgb(255 178 110 / 0.055), transparent),
+    linear-gradient(var(--panel), var(--panel));
+  transition: background-color 900ms ease;
+}
+
+.style-late-night .cover {
+  left: var(--pad);
+  top: var(--pad);
+  margin: 0;
+  transition: filter 700ms ease;
+}
+
+.style-late-night .cover,
+.style-late-night .cover > * {
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.style-late-night.is-paused .cover {
+  filter: saturate(0.7) brightness(0.6);
+}
+
+.style-late-night .text {
+  left: calc(var(--pad) * 1.75 + var(--cover));
+  right: var(--pad);
+  top: auto;
+  bottom: calc(100% - var(--pad) - var(--cover));
+  width: auto;
+  margin: 0;
+  transform: none;
+  text-align: left;
+  font-family: var(--mono);
+  transition: opacity 700ms ease;
+}
+
+.style-late-night.is-paused .text {
+  opacity: 0.78;
+}
+
+.style-late-night .title {
+  font-size: max(1.125rem, var(--high) * 0.094);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.style-late-night ::highlight(untyped) {
+  color: transparent;
+}
+
+.style-late-night .meta {
+  margin-top: 0.4em;
+  font-size: max(0.75rem, var(--high) * 0.034);
+}
+
+.style-late-night .progress {
+  gap: 0.75em;
+  margin-top: calc(var(--high) * 0.026);
+  font-size: max(0.6875rem, var(--high) * 0.026);
+}
+
+.style-late-night .time {
+  font-size: inherit;
+}
+
+.style-late-night .fill {
+  background: var(--accent);
+}
+
+/* ── No cover: the words begin where it would ───────────────────────────── */
+
+.style-late-night.is-empty .now .text,
+.style-late-night.is-no-art .now .text {
+  left: var(--pad);
+  top: auto;
+  bottom: calc(100% - var(--pad) - var(--cover));
+  width: auto;
+  margin: 0;
+  transform: none;
+  text-align: left;
+}
+
+/* ── A new song: only the old words, until they have been cleared ───────── */
+
+.style-late-night .before {
+  visibility: hidden;
+}
+
+.style-late-night.is-leaving .before {
+  visibility: visible;
+}
+
+.style-late-night.is-leaving .now .text:not(.before) {
+  visibility: hidden;
+}
+
+.style-late-night.is-leaving .cover {
+  opacity: 1;
+}
+
+/* ── A screen that stands upright ───────────────────────────────────────── */
+
+.style-late-night.is-upright {
+  --cover: calc(var(--wide) * 0.56);
+  --pad: calc(var(--wide) * 0.075);
+}
+
+.style-late-night.is-upright .now .text {
+  left: var(--pad);
+  top: calc(var(--pad) * 1.7 + var(--cover));
+  bottom: auto;
+}
+
+.style-late-night.is-upright.is-empty .now .text,
+.style-late-night.is-upright.is-no-art .now .text {
+  top: calc(var(--pad) * 1.5);
+}
+
+.style-late-night.is-upright .title {
+  font-size: max(1.125rem, var(--wide) * 0.098);
+}
+
+.style-late-night.is-upright .meta {
+  font-size: max(0.75rem, var(--wide) * 0.043);
+}
+
+.style-late-night.is-upright .progress {
+  font-size: max(0.6875rem, var(--wide) * 0.036);
+}
+
+@media (max-height: 420px) {
+  .style-late-night .title {
+    -webkit-line-clamp: 1;
+  }
+}

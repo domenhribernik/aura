@@ -44,7 +44,7 @@ test('a new look is only its own files: found, accepted as a flag and in the hel
   assert.deepEqual(chosen(['-c', 'wal', '-s', 'rain']), ['rain', 'wal']);
   assert.deepEqual(chosen([]), ['full', 'cover']);
   assert.match(helpText(looks), /rain +rain on glass \(slate\)/);
-  assert.match(parseOptions(['-s', 'x'], looks).error, /full, bare, cafe, cat, fireplace, rain, synthwave/);
+  assert.match(parseOptions(['-s', 'x'], looks).error, /full, bare, cafe, cat, fireplace, late-night, rain, synthwave/);
 });
 
 test('helper folders and editor leftovers are not looks', async (t) => {
@@ -57,7 +57,7 @@ test('helper folders and editor leftovers are not looks', async (t) => {
       'colors/.neon.js.swp': '',
     }),
   );
-  assert.deepEqual(Object.keys(style), ['full', 'bare', 'cafe', 'cat', 'fireplace', 'synthwave', 'tokyo', 'vinyl']);
+  assert.deepEqual(Object.keys(style), ['full', 'bare', 'cafe', 'cat', 'fireplace', 'late-night', 'synthwave', 'tokyo', 'vinyl']);
   assert.deepEqual(Object.keys(colors), ['beige', 'blush', 'cava', 'christmas', 'cover', 'neon', 'sage', 'wal']);
 });
 

@@ -17,6 +17,7 @@ aura -s tokyo                          # a getaway through Tokyo at night
 aura -s vinyl                          # a record on a table, one for each song
 aura -s fireplace                      # a brick hearth at Christmas, the cover on the mantel
 aura -s cat                            # a brown cat that the visualizer bothers
+aura -s late-night                     # coding while the town sleeps, the music in the code
 aura -s cafe                           # for a coffee shop's screen: its name and colours
 aura -k                                # open beside the terminal instead
 aura -h                                # every option
@@ -24,12 +25,12 @@ aura -h                                # every option
 
 | Flag | Choices |
 |---|---|
-| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display · `vinyl` a record player from above, the cover on the label · `cat` a round brown cat sitting on the visualizer, in soft daylight · `fireplace` a fire in a brick hearth at Christmas, the cover on the mantel · `cafe` a coffee shop's wall: its name, its colours, a calm pool |
+| `-s`, `--style` | `full` cover, title and progress (the default) · `bare` only the visualizer · `synthwave` the cover as a setting sun · `tokyo` a night drive, the cover on the dashboard's display · `vinyl` a record player from above, the cover on the label · `cat` a round brown cat sitting on the visualizer, in soft daylight · `fireplace` a fire in a brick hearth at Christmas, the cover on the mantel · `late-night` a programmer's desk at night, the music rolling through the code on the screen · `cafe` a coffee shop's wall: its name, its colours, a calm pool |
 | `-c`, `--colors` | `cover` from the album cover · `beige` clay, sand, oat · `blush` light pink, cream, peach · `sage` sage, moss, straw · `cava` blue, purple, pink · `wal` your pywal colours · `neon` pink, violet, cyan · `christmas` candlelight, amber, ember |
 
 Every style has a visualizer made for it: the smooth curve in `full` and `bare`, a
 wireframe landscape in `synthwave`, the city skyline in `tokyo`, rings around the record
-in `vinyl`, a curtain of fairy lights in `fireplace`, the smooth curve again in `cat`, where it gives way under the cat's weight, and the surface of a pool in `cafe`. The colours go with any of them: `synthwave` and `tokyo` start in `neon`,
+in `vinyl`, a curtain of fairy lights in `fireplace`, the smooth curve again in `cat`, where it gives way under the cat's weight, lines of code that the music rolls through in `late-night`, and the surface of a pool in `cafe`. The colours go with any of them: `synthwave` and `tokyo` start in `neon`,
 `fireplace` in `christmas`, `cat` in `beige`, the others in `cover`, and `-c` changes that. `aura -s synthwave -c cover` is a sunset in each
 song's colours.
 
@@ -37,6 +38,12 @@ In `cat`, the spikes in the music set the cat's mood. Slow, gentle music nudges 
 sulks. Rock, electronic music and anything else with big spikes frightens it, throws it in
 the air and costs it its temper, and it runs to the calmest spot it can find. Every colour
 is kept soft there, and purple is left out: `aura -s cat -c blush` is light pink.
+
+In `late-night`, the code on the screen is aura's own: the functions that are drawing it at that
+moment. The music rolls through it, line by line, and every beat types a few letters. Skip a song
+and the cursor sweeps the old one off the screen (go back and it sweeps the other way); a song
+that plays to its end scrolls off like a terminal. Pause, and the last waves roll out, the screen
+dims and the town comes forward.
 
 ### On a coffee shop's screen
 
@@ -159,8 +166,9 @@ Each file has a default export with an `about` line for the help, and:
   `styles/full/ridge.js` is a short example, and any style can import it.
 - **Colours:** `palette()`, returning three `[r, g, b]` colours, bass first.
 
-The room in `fireplace` was rendered with Blender. `tools/fireplace/README.md` says how to do
-that again, and lists the free textures and models it uses.
+The rooms in `fireplace` and `late-night` were rendered with Blender. The README in
+`tools/fireplace/` and `tools/late-night/` says how to do that again, and lists the free textures
+and models they use.
 
 Helpers for drawing and colour are in `src/renderer/` (`paint.js`, `palette.js`,
 `motion.js`, `curve.js`, `cover.js`). A folder in `colors/` is
