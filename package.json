@@ -6,11 +6,11 @@
   "type": "module",
   "main": "src/main/main.js",
   "bin": {
-    "aura": "bin/aura"
+    "aura": "bin/aura.js"
   },
   "scripts": {
     "start": "electron .",
-    "test": "node --test 'test/**/*.test.js'"
+    "test": "node --test \"test/**/*.test.js\""
   },
   "license": "GPL-2.0-only",
   "devDependencies": {

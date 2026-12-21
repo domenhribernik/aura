@@ -144,9 +144,10 @@ test('nowPlayingEqual ignores position but not anything else', () => {
 import { startPlayerctl } from '../src/main/playerctl.js';
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-const fakePlayerctl = new URL('./fixtures/fake-playerctl.js', import.meta.url).pathname;
+const fakePlayerctl = fileURLToPath(new URL('./fixtures/fake-playerctl.js', import.meta.url));
 const spotifyLine = line('spotify', 'Playing', 'veil', '須田景凪', 'Billow', '', '201386000', '1000');
 
 function withFake(env, run) {

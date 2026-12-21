@@ -73,6 +73,8 @@ test('a broken file is reported, and kept when something is saved over it', (t) 
 });
 
 test('each style keeps its settings in the usual place', () => {
-  assert.equal(settingsPath('x', { XDG_CONFIG_HOME: '/c' }), '/c/aura/x.json');
-  assert.match(settingsPath('x', {}), /\/\.config\/aura\/x\.json$/);
+  const at = (...args) => settingsPath('x', ...args).replaceAll('\\', '/');
+  assert.equal(at({ XDG_CONFIG_HOME: '/c' }, 'linux'), '/c/aura/x.json');
+  assert.match(at({}, 'linux'), /\/\.config\/aura\/x\.json$/);
+  assert.equal(at({ APPDATA: 'C:/Users/me/AppData/Roaming' }, 'win32'), 'C:/Users/me/AppData/Roaming/aura/x.json');
 });

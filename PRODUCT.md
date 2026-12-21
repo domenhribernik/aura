@@ -12,17 +12,17 @@ delegated: Electron 45 window with plain HTML/CSS/Canvas 2D (no framework). Chos
 
 ## Users
 
-One person: the owner, on their own Linux desktop (KDE Plasma, Wayland, kitty terminal), listening mostly through Spotify. aura runs while they listen, on screen beside or behind their work, sometimes fullscreen. It is glanced at, rarely touched.
+One person: the owner, on their own Linux desktop (KDE Plasma, Wayland, kitty terminal) and, from 2026-12-21, on a Windows 11 PC, listening mostly through Spotify. aura runs while they listen, on screen beside or behind their work, sometimes fullscreen. It is glanced at, rarely touched.
 
 From 2026-12-20 also coffee shops, as paying clients of the owner: one style, `cafe`, made for a TV on their wall. It runs all day in a bright room, is read from 3 to 6 metres by guests who ask "what song is this?", and is set up once by someone who is no programmer. There the shop leads, not aura: its name and colours, and nothing that says aura.
 
 ## Product Purpose
 
-A music visualizer in the spirit of cava, in its own window: it shows what's playing (cover, title, artist, album, time) and moves with the music. Success: it looks good enough to leave open all evening, the song is readable at a glance from across the desk, and the motion feels designed, not diagnostic.
+A music visualizer in its own window: it shows what's playing (cover, title, artist, album, time) and moves with the music. Success: it looks good enough to leave open all evening, the song is readable at a glance from across the desk, and the motion feels designed, not diagnostic.
 
 ## Positioning
 
-It reads the same "now playing" signal KDE's media tab uses (MPRIS) and the same audio capture cava uses, so it follows whatever player is active with no setup, and every song recolours the whole window from its own cover.
+It reads the "now playing" signal the desktop's own media controls use (MPRIS on Linux, the system media controls on Windows) and hears what the computer plays, so it follows whatever player is active with no setup, and every song recolours the whole window from its own cover.
 
 ## Operating Context
 
@@ -31,7 +31,8 @@ Started by typing `aura` in a terminal, whose place it takes until it quits. Run
 ## Capabilities and Constraints
 
 - Follows the most recently started playing MPRIS player; falls back to the most recent paused one.
-- Audio spectrum from cava (stereo, 48 bands per channel, 60 fps).
+- Audio spectrum in stereo, 48 bands per channel, 60 fps: from cava on Linux, from aura's own ears on Windows, where nothing else has to be installed (the owner's call, 2026-12-21).
+- On Windows covers are at most what the player hands to the system: 300 × 300 from Spotify.
 - Covers arrive as https (Spotify CDN) or file:// URLs, or not at all (ads, podcasts).
 - Titles are often Japanese (e.g. 須田景凪, 私以外私じゃないの); kana, kanji and Latin must all render well.
 - Looks are chosen by flag (`--style`, `--colors`); the original look is the default. Each style has one visualizer, made for it; colours combine with all of them (the owner's call, 2026-12-19). `synthwave`, `tokyo`, `vinyl`, `fireplace`, `cat`, `late-night` and `cafe` have scenes of their own.
