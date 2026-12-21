@@ -208,6 +208,10 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
   being typed only 16 % of it, so that it can be read. Lines in front hide what is behind them.
   Flat code is at 42 %; where it is lifted it is at full light, tinted with the song's colour, on a
   1.5px line with a little light below it. In silence it is an ordinary page of code.
+- **Wall of light** (`dancer`): the curve of the Ridge as light on the wall behind her, its bands
+  leaning on each other so it has no corners, bass where she stands. Rises in 25 ms, falls in 60.
+  A bright line, light under it, a haze above, all of it again in the polished floor. It is also
+  what lights her edges: treble, bass, treble, from three sides.
 - **Pool** (`cafe`): the 48 bands averaged to 12 swells a side, bass in the middle, treble lifted
   up to 1.7 times, smoothed twice with their neighbours and once more in time (rise 80 ms, fall
   420 ms). Two slow waves (23 s and 37 s) keep it alive in silence. Opaque: a lip 1.6vh thick in
@@ -414,6 +418,62 @@ A Claude jumping on the curve was tried and taken out: something that jumps on t
   scroll, flying letters or typed titles.
 - Without WebGL 2 the screen stands in the dark, without code.
 
+### The dancer scene (`--style dancer`)
+
+A woman dances on a dark, polished stage, in a dress of the song's first colour. It
+brings `cover`. *(The owner asked for a beautiful woman whose dance fits every song, slow or
+fast, with the song out of her way, 2026-12-21. The first one was a realistic body with cloth and
+hair that swung by physics. It was taken out the same day: she twitched when she stood, moved
+wildly to fast music and was not pretty.)*
+
+- **She is drawn, not rendered:** an anime-like grown woman with eyes of an ordinary size, an
+  ordinary figure, shoes, and a bodice and skirt to below the knee. Flat colours in two tones, a soft step
+  between them, a ring of light on her hair, the wall's light at her edges. No shadows fall on
+  her; hers falls on the floor. Her skin keeps its
+  own colour. **Her hair is brown, blonde or red, chosen to suit the dress** *(the owner's
+  call, 2026-12-21; hair in the dress's own hue was tried and taken out)*: blonde to red, orange,
+  blue and violet, brown to pink and yellow, red to green, teal and grey. Never the one the dress is
+  like. Her brows go with it. Hair and dress change over 700 ms, together.
+- **She dances like someone at a party, not on a stage** *(the owner's call, 2026-12-21: the recorded
+  dancers of the first version, ballet and salsa cut into phrases, were "so stiff and so
+  unrealistic")*. Loose, chill, a little playful: hips first, heels that lift, soft hands with the
+  palms down. No ballet arms, no poses held, nothing wild.
+- **The Flow Rule** (`moves.js`, `dance.js`). There are no clips. Every move is a closed curve over 1 to
+  8 beats without a corner in it, and she always does all of them, most with a weight of 0. To change
+  is to let one weight sink while another rises, over about two beats. Eleven moves for the legs and
+  sixteen for the arms change at different times, so they mix. Nothing may ever be set at once: what
+  has to change goes through a `glide`.
+- **One part after the other:** ribs come 0.14 beats after the hips, hands 0.17, the head 0.24, and a
+  hand trails its forearm. She lingers where a movement ends. That is what makes her soft.
+- **The Reaction Rule** (`groove.js`). She has a beat of her own. A new tempo reaches her as it would
+  anyone: hardly at all in the first quarter second, half way after one, there after three. How
+  lively she is follows in the same way, a little slower. If the ear hops to twice or half the beat she
+  goes on as she was, and if it loses the beat she keeps hers for a while. Above 168 a minute she
+  takes every other beat.
+- **Her weight is real.** A foot stands still or steps, one at a time, off the leg that rests; her hips
+  ride on whichever foot carries her and come up only as high as both legs reach.
+- **Now and then the music takes her:** for four or eight beats she dances up to 30 % larger, then lets go
+  again, at least twelve beats apart.
+- **Energy** makes her moves larger and picks others (`fit`), it never makes them jerky. In the
+  tests (new songs, pauses, jumps of tempo) no part of her trunk is accelerated by more than 30 m/s²
+  (the recorded version: 98).
+- **The Stillness Rule.** Nothing on her is simulated. The skirt's shape is worked out from her
+  pose in every frame (`dress.js`): it goes round her legs and never through them, makes a round over
+  a raised knee, has eleven folds and opens when she turns. The ponytail turns toward where it would
+  hang. When she stands still, everything does; she only breathes and blinks.
+- **Nothing goes through anything** (`poise.js`): her arms are held off her body, gently, and her
+  hands stay out of the way to her face.
+- **The ear** (`pulse.js`) finds tempo and beat in the last eight seconds. The count of beats never
+  jumps: it catches up. No beat, no guess: about 72 a minute. On 38 songs of known tempo it was right
+  for 28 and at half or double for 6 more. It takes about four seconds to notice that a song has changed its tempo.
+- **Song change:** on the next beat she turns round into it, about two and a half seconds, while the
+  colours change (700 ms). Now and then she turns without a reason.
+- **Paused, or nothing playing:** she comes to rest within two seconds, breathes, and the light sinks.
+- **The words** are at the left, the cover above them, where she never comes; the light is dimmed
+  behind them. Below 1.2 (width : height) they are below her feet.
+- **Reduced motion:** at most a third of the energy, smaller moves, and she never turns round.
+- Without WebGL 2: cover and words where they were, over the cover's colours, with the Ridge.
+
 ### The cafe scene (`--style cafe`)
 
 For clients: a wall painted in the shop's colour, on a TV. It looks like the shop's own sign,
@@ -462,7 +522,7 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 ## Do's and Don'ts
 
 - **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo, fireplace, cat and cafe styles); a black and white cover gives silver and grey; fall back to the owner's gradient only when there is no cover.
-- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. Solid roadside buildings (2026-12-20) then added 0.7 ms to city and road at 1080p, and 0.2 ms in the tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %). The cat scene, offscreen at 1080p: 60 fps, renderer 24 % and GPU process 40 % of one core (`full`, same test: 21 % and 37 %). The cafe scene, offscreen at 4K: 59 fps, and 60 while it floods (`full`, same test: 58); with a canvas as large as the window it was 37. The late-night scene, offscreen at 1080p: 60 fps, also while a song is swept away, renderer 28 % and GPU process 47 % of one core (`full`, same test: 22 % and 42 %).
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. Solid roadside buildings (2026-12-20) then added 0.7 ms to city and road at 1080p, and 0.2 ms in the tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %). The cat scene, offscreen at 1080p: 60 fps, renderer 24 % and GPU process 40 % of one core (`full`, same test: 21 % and 37 %). The cafe scene, offscreen at 4K: 59 fps, and 60 while it floods (`full`, same test: 58); with a canvas as large as the window it was 37. The late-night scene, offscreen at 1080p: 60 fps, also while a song is swept away, renderer 28 % and GPU process 47 % of one core (`full`, same test: 22 % and 42 %). The dancer scene, offscreen at 1080p: 60 fps, renderer 36 % and GPU process 38 % of one core (`full`, same test: 16 % and 34 %).
 - **Do** keep text legible over anything (`cat` has its own rule): the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
 - **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads. The one exception is a style with settings, which has sliders beside the ×; `--tv` hides both.
 - **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).

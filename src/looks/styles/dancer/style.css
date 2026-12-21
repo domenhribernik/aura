@@ -1,0 +1,101 @@
+/* The dancer: the song on the left, she on the right; in tall windows, she above it. */
+
+.style-dancer {
+  --cover: min(34vh, 25vw);
+  --edge: 7vw;
+}
+
+.style-dancer:not(.is-plain) .backdrop,
+.style-dancer:not(.is-plain) .ridge,
+.style-dancer:not(.is-plain) .ridge-glow {
+  display: none;
+}
+
+.style-dancer .stage-light {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1200ms ease;
+}
+
+.style-dancer .stage-light.is-lit {
+  opacity: 1;
+}
+
+.style-dancer .now {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 3.2vh;
+  left: var(--edge);
+  right: auto;
+  width: 34vw;
+}
+
+.style-dancer .cover,
+.style-dancer .text {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  transform: none;
+}
+
+.style-dancer .cover {
+  flex: none;
+}
+
+.style-dancer .text {
+  width: 100%;
+  text-align: left;
+}
+
+.style-dancer .title {
+  font-size: clamp(1.25rem, 0.6rem + 2.7vw, 4rem);
+}
+
+.style-dancer.is-empty .title {
+  padding-bottom: 0.18em; /* room for the tail of its g */
+}
+
+.style-dancer.is-empty .meta {
+  white-space: normal;
+}
+
+.style-dancer.is-no-art .cover,
+.style-dancer.is-empty .cover {
+  display: none;
+}
+
+/* Tall windows: a small cover and the words side by side at her feet. */
+.style-dancer.is-below .now {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 5vw;
+  inset: auto 6vw 3.5vh;
+  width: auto;
+}
+
+.style-dancer.is-below {
+  --cover: min(18vh, 28vw);
+}
+
+.style-dancer.is-below .text {
+  width: min(32rem, 54vw);
+}
+
+.style-dancer.is-below .title {
+  font-size: clamp(1.25rem, 0.6rem + 2.8vw, 2.5rem);
+}
+
+.style-dancer.is-below .progress {
+  margin-top: 0.75rem;
+}
+
+.style-dancer.is-below.is-empty .text,
+.style-dancer.is-below.is-no-art .text {
+  text-align: center;
+}

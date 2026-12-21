@@ -34,7 +34,7 @@ Started by typing `aura` in a terminal, whose place it takes until it quits. Run
 - Audio spectrum from cava (stereo, 48 bands per channel, 60 fps).
 - Covers arrive as https (Spotify CDN) or file:// URLs, or not at all (ads, podcasts).
 - Titles are often Japanese (e.g. 須田景凪, 私以外私じゃないの); kana, kanji and Latin must all render well.
-- Looks are chosen by flag (`--style`, `--colors`); the original look is the default. Each style has one visualizer, made for it; colours combine with all of them (the owner's call, 2026-12-19). `synthwave`, `tokyo`, `vinyl`, `fireplace`, `cat`, `late-night` and `cafe` have scenes of their own.
+- Looks are chosen by flag (`--style`, `--colors`); the original look is the default. Each style has one visualizer, made for it; colours combine with all of them (the owner's call, 2026-12-19). `synthwave`, `tokyo`, `vinyl`, `fireplace`, `cat`, `late-night`, `dancer` and `cafe` have scenes of their own.
 - A style can have settings, saved as they are changed; only `cafe` does. `--tv` is for a screen on a wall.
 - aura hears and reads the computer it runs on: music from a phone or another box doesn't reach it.
 - Not yet: synced lyrics, a compact corner mode, starting by itself with the computer, several messages in turn.
