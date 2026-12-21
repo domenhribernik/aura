@@ -1,0 +1,250 @@
+@import '../../../../node_modules/@fontsource/figtree/500.css';
+@import '../../../../node_modules/@fontsource/figtree/700.css';
+@import '../../../../node_modules/@fontsource/nunito/500.css';
+@import '../../../../node_modules/@fontsource/nunito/700.css';
+@import '../../../../node_modules/@fontsource/besley/500.css';
+@import '../../../../node_modules/@fontsource/besley/700.css';
+@import '../../../../node_modules/@fontsource/zen-kaku-gothic-new/500.css';
+@import '../../../../node_modules/@fontsource/zen-kaku-gothic-new/700.css';
+@import '../../../../node_modules/@fontsource/zen-maru-gothic/500.css';
+@import '../../../../node_modules/@fontsource/zen-maru-gothic/700.css';
+@import '../../../../node_modules/@fontsource/zen-old-mincho/500.css';
+@import '../../../../node_modules/@fontsource/zen-old-mincho/700.css';
+
+/* A wall, a sign, a song and a pool. Everything is sized in --u, a hundredth of the
+   height of the largest 16:9 picture that fits, so it reads the same on any screen. */
+
+.style-cafe {
+  --u: min(1vh, 0.5625vw);
+  --side: 7vw;
+  /* Each voice is two faces: the Zen ones set the Japanese, but have no č, š or ž. */
+  --letters: 'Figtree', 'Zen Kaku Gothic New', 'Noto Sans CJK JP', sans-serif;
+  --wall-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--cafe-ground);
+  font-family: var(--letters);
+}
+
+.style-cafe.letters-round {
+  --letters: 'Nunito', 'Zen Maru Gothic', 'Noto Sans CJK JP', sans-serif;
+}
+
+.style-cafe.letters-classic {
+  --letters: 'Besley', 'Zen Old Mincho', 'Noto Serif CJK JP', serif;
+}
+
+.style-cafe .backdrop,
+.style-cafe .ridge-glow {
+  display: none;
+}
+
+/* The scene has its own words and cover. These stay for screen readers. */
+.style-cafe .now {
+  opacity: 0;
+}
+
+/* The band the surface moves in (BAND in pool.js), and the plain colour below it. */
+.style-cafe .ridge {
+  top: 58vh;
+  height: 40vh;
+}
+
+.style-cafe .ridge,
+.style-cafe .depth {
+  will-change: transform;
+}
+
+.style-cafe .depth {
+  position: fixed;
+  inset: 97vh 0 auto;
+  height: 110vh;
+}
+
+.style-cafe .wall {
+  position: fixed;
+  inset: 0;
+  background: var(--cafe-ground);
+  transition: background-color 300ms ease;
+}
+
+.style-cafe .over-pool {
+  position: fixed;
+  inset: 0;
+  z-index: 1; /* over the pool's canvas */
+  clip-path: inset(100% 0 0 0);
+}
+
+.style-cafe .sign,
+.style-cafe .song,
+.style-cafe .message {
+  translate: calc(var(--nudge-x, 0) * 0.7 * var(--u)) calc(var(--nudge-y, 0) * 0.5 * var(--u));
+}
+
+/* ── The sign: small above a song, large when it is alone ──────────────── */
+
+.style-cafe .sign {
+  position: fixed;
+  left: var(--side);
+  top: 8vh;
+  width: max-content;
+  font-size: calc(6 * var(--u));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transform-origin: left top;
+  transform: scale(var(--sign-small, 1));
+  transition:
+    transform 1600ms var(--wall-ease),
+    top 1600ms var(--wall-ease),
+    translate 4s ease-in-out;
+}
+
+.style-cafe .sign.is-logo {
+  top: 7vh;
+}
+
+.style-cafe .sign canvas {
+  display: block;
+  max-width: calc(44 * var(--u));
+  max-height: calc(9 * var(--u));
+}
+
+.style-cafe.is-closed .sign {
+  top: 41vh;
+  transform: scale(var(--sign-large, 1)) translateY(-50%);
+}
+
+/* ── The song ──────────────────────────────────────────────────────────── */
+
+.style-cafe .song {
+  position: fixed;
+  inset: 0;
+  color: var(--cafe-ink);
+  transition: translate 4s ease-in-out;
+}
+
+.style-cafe.is-closed .song {
+  visibility: hidden;
+}
+
+.style-cafe .song-cover {
+  position: absolute;
+  right: var(--side);
+  bottom: 40vh;
+  width: calc(50 * var(--u));
+  aspect-ratio: 1;
+}
+
+.style-cafe .song-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(0.7 * var(--u));
+}
+
+.style-cafe .song-words {
+  position: absolute;
+  left: var(--side);
+  right: calc(var(--side) + 50 * var(--u) + 5vw);
+  bottom: calc(40vh - 1 * var(--u)); /* the letters, not their line box, meet the cover's foot */
+}
+
+.style-cafe.is-bare-song .song-words {
+  right: var(--side);
+}
+
+.style-cafe .song-title {
+  margin: 0;
+  font-size: calc(var(--size, 10) * var(--u));
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines, 2);
+  overflow: hidden;
+}
+
+.style-cafe .song-artist {
+  margin: calc(1.6 * var(--u)) 0 0;
+  font-size: calc(4.6 * var(--u));
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.style-cafe .message {
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  bottom: 4vh;
+  margin: 0;
+  font-size: calc(3.8 * var(--u));
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--cafe-onpool);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: translate 4s ease-in-out;
+}
+
+.style-cafe .close,
+.style-cafe .setup {
+  color: var(--cafe-ink);
+}
+
+/* ── A screen on its side, and narrow windows ──────────────────────────── */
+
+@media (max-aspect-ratio: 1/1) {
+  .style-cafe {
+    --u: min(1vw, 0.5625vh);
+  }
+
+  .style-cafe .sign {
+    top: 5vh;
+  }
+
+  .style-cafe .sign.is-logo {
+    top: 4.4vh;
+  }
+
+  .style-cafe .song-cover {
+    left: var(--side);
+    right: auto;
+    top: 14vh;
+    bottom: auto;
+    width: calc(72 * var(--u));
+  }
+
+  .style-cafe .song-words {
+    right: var(--side);
+    top: calc(14vh + 76 * var(--u));
+    bottom: auto;
+  }
+
+  .style-cafe.is-bare-song .song-words {
+    top: 34vh;
+  }
+
+  .style-cafe .song-title {
+    font-size: calc(var(--size, 10) * 0.86 * var(--u));
+  }
+
+  .style-cafe .message {
+    bottom: 3vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .style-cafe .sign {
+    transition: none;
+  }
+}

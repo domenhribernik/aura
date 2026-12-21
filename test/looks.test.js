@@ -44,7 +44,7 @@ test('a new look is only its own files: found, accepted as a flag and in the hel
   assert.deepEqual(chosen(['-c', 'wal', '-s', 'rain']), ['rain', 'wal']);
   assert.deepEqual(chosen([]), ['full', 'cover']);
   assert.match(helpText(looks), /rain +rain on glass \(slate\)/);
-  assert.match(parseOptions(['-s', 'x'], looks).error, /full, bare, cat, fireplace, rain, synthwave/);
+  assert.match(parseOptions(['-s', 'x'], looks).error, /full, bare, cafe, cat, fireplace, rain, synthwave/);
 });
 
 test('helper folders and editor leftovers are not looks', async (t) => {
@@ -57,7 +57,7 @@ test('helper folders and editor leftovers are not looks', async (t) => {
       'colors/.neon.js.swp': '',
     }),
   );
-  assert.deepEqual(Object.keys(style), ['full', 'bare', 'cat', 'fireplace', 'synthwave', 'tokyo', 'vinyl']);
+  assert.deepEqual(Object.keys(style), ['full', 'bare', 'cafe', 'cat', 'fireplace', 'synthwave', 'tokyo', 'vinyl']);
   assert.deepEqual(Object.keys(colors), ['beige', 'blush', 'cava', 'christmas', 'cover', 'neon', 'sage', 'wal']);
 });
 
@@ -68,6 +68,7 @@ test('a look that cannot work is refused, naming its file', async (t) => {
     [{ ...RAIN, 'styles/rain/drops.js': DROPS.replace('drawGlow', 'glow') }, /rain\/index\.js: its visualizer needs both draw and drawGlow/],
     [RAIN, /rain\/index\.js: there are no colors 'slate'/],
     [{ 'styles/rain/index.js': STYLE, 'styles/rain/drops.js': DROPS, 'colors/slate.js': SLATE }, /rain\/index\.js: it has no style\.css/],
+    [{ ...RAIN, 'colors/slate.js': SLATE, 'styles/rain/index.js': STYLE.replace('visualizer,', "visualizer, settings: { name: { label: 'Name', type: 'txt' } },") }, /rain\/index\.js: the setting 'name' has no type/],
     [{ 'colors/slate.js': "export default { about: 'x', palette: [] };" }, /colors\/slate\.js: palette must be a function/],
     [{ 'colors/slate.js': 'export const palette = 1;' }, /colors\/slate\.js: its default export needs an 'about' line/],
     [{ 'colors/slate.js': 'export default {' }, /could not load src\/looks\/colors\/slate\.js/],

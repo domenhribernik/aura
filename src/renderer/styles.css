@@ -33,7 +33,18 @@ body {
   -webkit-app-region: drag;
 }
 
-body.is-idle {
+/* On a wall (--tv): nothing to drag, so the mouse can wake it, and nothing to point at. */
+body.is-tv {
+  -webkit-app-region: no-drag;
+}
+
+body.is-idle:not(.is-settings) {
+  cursor: none;
+}
+
+body.is-idle .close,
+body.is-idle .setup {
+  opacity: 0;
   cursor: none;
 }
 

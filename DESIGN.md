@@ -202,6 +202,13 @@ bottom; 2px edge stroke in the ridge colours mixed 25 % toward white at 0.95.
 - **Ridge by daylight** (`cat`): the Ridge above, in the same motion, filled 0.8 fading to 0.3 with
   a 2px edge in a deeper tone, at most 36 % of the window high. It flattens by 85 % under the
   cat, over about a cat's width, so the cat rests on it. Its glow multiplies instead of adding.
+- **Pool** (`cafe`): the 48 bands averaged to 12 swells a side, bass in the middle, treble lifted
+  up to 1.7 times, smoothed twice with their neighbours and once more in time (rise 80 ms, fall
+  420 ms). Two slow waves (23 s and 37 s) keep it alive in silence. Opaque: a lip 1.6vh thick in
+  the second colour, the pool below it. No glow, no gradient. Only the band it moves in is a
+  canvas (40vh); a flood lifts that band with a plain block below it.
+- **Settings panel** (a style with `settings`; only `cafe`): a white sheet, 24rem wide, at the
+  right. Changes show at once behind it. Opened with `s` or the sliders beside the ×.
 - **Close (×):** 48px target in the top right corner, 16px glyph, ink at 0.45,
   full ink on hover or keyboard focus. The one on-screen control.
 - **Progress:** extrapolated from the last position while Playing; hidden when
@@ -370,6 +377,34 @@ found the wave too cartoonish, the colours flashy and the cat clunky, 2026-12-20
 - **Song change:** it is startled, and the cover comes into focus as in `full`.
 - **Reduced motion:** it walks away slowly; it is never thrown, tilted or ducked.
 
+### The cafe scene (`--style cafe`)
+
+For clients: a wall painted in the shop's colour, on a TV. It looks like the shop's own sign,
+not like an app, so it reverses aura's first rule: the shop colours the room, and a song's
+colours stay inside its cover (a setting gives them the room).
+
+- **Size:** everything in `--u`, a hundredth of the height of the largest 16:9 picture that
+  fits. Title 10 (down to 5.8 for long ones, three lines at most), sign 6, artist 4.6, message
+  3.8: nothing a guest can't read from across the room. Margins 7vw.
+- **Layout:** sign top left, cover (50) right, the words' foot level with the cover's at 60vh.
+  Upright screens stack them. No cover: the words take the width.
+- **Shades:** made in OKLCH from the shop's two colours. A deep one (L < 0.6) is the pool, under
+  a wall of its own hue at L 0.875; a light one is the wall, over a pool at L 0.34, with yellows
+  turned toward red so that they don't go olive. By day the shop's colour is used exactly. In
+  the evening the wall is L 0.24 and the pool L 0.45 to 0.57. Ink ≥ 4.5:1 and the message ≥ 3:1
+  for every colour; a test walks through them all. No purple from songs.
+- **The pool is the progress:** its surface rests at 86 % of the window's height as a song
+  starts and at 77 % as it ends. No bar, no times, no album.
+- **The flood** is the song change: up in 1.7 s, 0.35 s full while the wall is repainted, down in
+  2.6 s. The sign turns to the wall's colour where the pool covers it. It waits up to 1.5 s for a
+  cover. The evening and the closed sign come with a flood too.
+- **Closed:** 4 s of nothing or 2 min of pause, and the sign stands alone, up to 2.9 times larger.
+- **Lettering:** Figtree, Nunito or Besley, each with a Zen face for Japanese. *(The Zen faces
+  alone had no č, š or ž.)*
+- **All day:** sign, words and cover wander by up to 0.7 of `--u` over 12 minutes.
+- **Left out on purpose:** beans, cups, steam, paper, clocks, QR codes.
+- **Reduced motion:** the wall fades instead of flooding; the surface only swells.
+
 ### Motion
 
 The one authored moment is the song change: **the song comes into focus.**
@@ -389,10 +424,10 @@ cover pulse, no drift; the ridge keeps moving (it is the content) with release
 
 ## Do's and Don'ts
 
-- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo, fireplace and cat styles); a black and white cover gives silver and grey; fall back to the owner's gradient only when there is no cover.
-- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. Solid roadside buildings (2026-12-20) then added 0.7 ms to city and road at 1080p, and 0.2 ms in the tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %). The cat scene, offscreen at 1080p: 60 fps, renderer 24 % and GPU process 40 % of one core (`full`, same test: 21 % and 37 %).
+- **Do** take every colour from the cover (a fixed palette only when asked for by flag, or by the synthwave, tokyo, fireplace, cat and cafe styles); a black and white cover gives silver and grey; fall back to the owner's gradient only when there is no cover.
+- **Do** keep every effect cheap: per frame, one device-resolution canvas, one quarter-resolution glow canvas, and transforms. Measured: 60 fps; renderer ≈ 12 % of one core on the AMD Vega iGPU. The synthwave scene, offscreen at 1080p: 60 fps, renderer ≈ 22 % and GPU process ≈ 46 % of one core (ridge, same test: 13 % and 25 %). The tokyo scene at 1080p: 60 fps, with 7.7 ms of GPU time a frame (cabin 4.6, car ahead 1.8, city and road 0.8, bloom 0.5); 8.7 ms in a 960 × 1080 tile. Solid roadside buildings (2026-12-20) then added 0.7 ms to city and road at 1080p, and 0.2 ms in the tile. The vinyl scene, offscreen at 1080p: 60 fps, renderer 18 % and GPU process 32 % of one core (`full`, same test: 22 % and 40 %). The fireplace scene, same test: 60 fps, renderer 13 % and GPU process 31 % of one core (`full`, same test: 21 % and 39 %). The cat scene, offscreen at 1080p: 60 fps, renderer 24 % and GPU process 40 % of one core (`full`, same test: 21 % and 37 %). The cafe scene, offscreen at 4K: 59 fps, and 60 while it floods (`full`, same test: 58); with a canvas as large as the window it was 37.
 - **Do** keep text legible over anything (`cat` has its own rule): the backdrop ceiling (≤ 97/255) and the ridge ceiling are what guarantee it.
-- **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads.
+- **Don't** add on-screen controls, panels, borders or labels beyond the × (asked for by the owner, 2026-12-18); the song leads. The one exception is a style with settings, which has sliders beside the ×; `--tv` hides both.
 - **Don't** change the default look to add a new one: a new look is its own file in `src/looks/` (README, Adding a look).
 - **Don't** stand in for a missing cover with a gradient tile; let the text take its place.
 - **Don't** offer visualizers apart from their style: each is made for one scene and looks wrong in the others. `bars`, `wave` and the `--visualizer` flag were removed for this (the owner, 2026-12-19).

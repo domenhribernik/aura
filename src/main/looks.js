@@ -1,6 +1,7 @@
 // Finds every look in src/looks/ and checks that it can work, so adding one
 // means adding its file. What each kind must export is in README.md.
 import { existsSync, readdirSync } from 'node:fs';
+import { settingsProblem } from '../renderer/settings.js';
 
 export const DEFAULT_STYLE = 'full';
 const LOOKS = new URL('../looks/', import.meta.url);
@@ -13,13 +14,14 @@ const KINDS = {
   style: {
     folder: 'styles/',
     file: (entry) => (entry.isDirectory() ? `${entry.name}/index.js` : null),
-    problem: ({ visualizer, colors, createScene, horizon }, found, url) => {
+    problem: ({ visualizer, colors, createScene, horizon, settings }, found, url) => {
       if (!visualizer) return 'visualizer is missing';
       if (!(visualizer.bandsPerChannel > 0)) return "its visualizer's bandsPerChannel is missing";
       if (!isFunction(visualizer.draw) || !isFunction(visualizer.drawGlow)) return 'its visualizer needs both draw and drawGlow';
       if (!Object.hasOwn(found.colors, colors ?? '')) return `there are no colors '${colors}'`;
       if (!isFunction(createScene)) return 'createScene is missing';
       if (horizon !== undefined && !(horizon > 0 && horizon < 1)) return 'horizon must be between 0 and 1';
+      if (settings && settingsProblem(settings)) return settingsProblem(settings);
       if (!existsSync(new URL('style.css', url))) return 'it has no style.css beside it';
     },
   },

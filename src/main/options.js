@@ -2,8 +2,8 @@
 // The looks (style, colors) are whatever findLooks() found.
 import { DEFAULT_STYLE } from './looks.js';
 
-const SWITCHES = { __proto__: null, '--keep-terminal': 'keepTerminal', '--verbose': 'verbose', '--fps': 'fps' };
-const VALUES = { __proto__: null, '--size': 'size', '--screenshot': 'screenshot', '--after': 'after', '--fake': 'fake' };
+const SWITCHES = { __proto__: null, '--keep-terminal': 'keepTerminal', '--verbose': 'verbose', '--fps': 'fps', '--tv': 'tv' };
+const VALUES = { __proto__: null, '--settings': 'settings', '--size': 'size', '--screenshot': 'screenshot', '--after': 'after', '--fake': 'fake' };
 const SHORT = {
   __proto__: null,
   '-s': '--style',
@@ -20,7 +20,7 @@ export function appArgs(argv) {
 }
 
 export function parseOptions(args, looks) {
-  const options = { keepTerminal: false, verbose: false, fps: false };
+  const options = { keepTerminal: false, verbose: false, fps: false, tv: false };
 
   for (let i = 0; i < args.length; i++) {
     const [typed, inline] = args[i].split(/=(.*)/s);
@@ -46,12 +46,17 @@ export function parseOptions(args, looks) {
   }
   // A style brings its own colours, unless others are typed.
   options.style ??= DEFAULT_STYLE;
+  options.ownColors = options.colors === undefined;
   options.colors ??= looks.style[options.style].colors;
+  if (options.settings && !looks.style[options.style].settings) {
+    return { error: `the style '${options.style}' has no settings.` };
+  }
   return { options };
 }
 
 export function helpText(looks) {
   const lines = ['Usage: aura [options]', ''];
+  const withSettings = Object.keys(looks.style).filter((name) => looks.style[name].settings).join(', ');
   for (const [key, choices] of Object.entries(looks)) {
     Object.entries(choices).forEach(([name, { about, colors }], i) => {
       const flag = i === 0 ? `  ${shortFor(`--${key}`)}, --${key}` : '';
@@ -66,10 +71,12 @@ export function helpText(looks) {
   }
   lines.push(
     "  -k, --keep-terminal       don't hide the terminal while aura is open",
+    '      --tv                  full screen, for a screen on a wall: stays awake, hides the pointer',
+    `      --settings <file>     where to keep the settings of a style that has them (${withSettings})`,
     '      --verbose             print diagnostics',
     '  -h, --help                show this',
     '',
-    'Keys: space play/pause, left/right previous/next, f fullscreen, q quit',
+    'Keys: space play/pause, left/right previous/next, f fullscreen, s settings, q quit',
   );
   return lines.join('\n');
 }

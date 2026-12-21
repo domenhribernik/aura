@@ -8,5 +8,7 @@ contextBridge.exposeInMainWorld('aura', {
   control: (action) => ipcRenderer.send('aura:control', action),
   toggleFullscreen: () => ipcRenderer.send('aura:fullscreen'),
   exitFullscreen: () => ipcRenderer.send('aura:exit-fullscreen'),
+  settings: () => ipcRenderer.invoke('aura:settings'),
+  saveSettings: (values) => ipcRenderer.invoke('aura:save-settings', values),
   quit: () => ipcRenderer.send('aura:quit'),
 });

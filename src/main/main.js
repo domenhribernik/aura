@@ -1,5 +1,5 @@
 // aura's main process: owns cava, playerctl and artwork, and feeds the window.
-import { app, BrowserWindow, ipcMain, screen } from 'electron';
+import { app, BrowserWindow, ipcMain, powerSaveBlocker, screen } from 'electron';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isatty } from 'node:tty';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,7 @@ import { createNowPlaying } from './nowplaying.js';
 import { appArgs, helpText, parseOptions } from './options.js';
 import { ancestorPids, hideTerminal } from './terminal.js';
 import { findLooks } from './looks.js';
+import { openSettings, settingsPath } from './settings.js';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const ACTIONS = new Set(['play-pause', 'next', 'previous']);
@@ -26,13 +27,16 @@ if (parsed.help) leave(helpText(looks), 0);
 if (parsed.error) leave(`aura: ${parsed.error}`, 2);
 const { options } = parsed;
 
-const { visualizer } = looks.style[options.style];
+const { visualizer, settings: spec } = looks.style[options.style];
 let palette = null; // null: the window takes it from each cover
 try {
   palette = looks.colors[options.colors].palette?.() ?? null;
 } catch (err) {
   leave(`aura: ${err.message}`, 2);
 }
+
+const settings = spec ? openSettings(spec, options.settings ?? settingsPath(options.style)) : null;
+if (settings?.problem) console.error(`aura: ${settings.problem}`);
 
 const [width, height] = (options.size ?? '1280x800').split('x').map(Number);
 const screenshotPath = options.screenshot;
@@ -85,6 +89,8 @@ function createWindow() {
     query: {
       style: options.style,
       palette: JSON.stringify(palette),
+      ...(options.ownColors ? { own: '1' } : {}),
+      ...(options.tv ? { tv: '1' } : {}),
       ...(showFps ? { fps: '1' } : {}),
       ...(verbose ? { debug: '1' } : {}),
     },
@@ -99,8 +105,17 @@ function createWindow() {
     win.once('ready-to-show', async () => {
       const hidden = await swap;
       if (verbose) console.log(`terminal: ${hidden ? 'handed to KWin' : 'kept'}`);
-      if (!win.isDestroyed()) win.show();
+      if (win.isDestroyed()) return;
+      win.show();
+      if (options.tv) win.setFullScreen(true);
     });
+    if (options.tv) {
+      powerSaveBlocker.start('prevent-display-sleep');
+      // Nobody stands beside a screen on a wall: if the window dies, start it again.
+      win.webContents.on('render-process-gone', () => {
+        setTimeout(() => !win.isDestroyed() && win.webContents.reload(), 2000);
+      });
+    }
   }
   win.webContents.on('console-message', (event) => {
     const { message, level } = event;
@@ -129,6 +144,17 @@ ipcMain.on('aura:control', (_e, action) => {
 ipcMain.on('aura:fullscreen', () => win?.setFullScreen(!win.isFullScreen()));
 ipcMain.on('aura:exit-fullscreen', () => win?.setFullScreen(false));
 ipcMain.on('aura:quit', () => app.quit());
+// Settings, for a style that has them. Saving answers null, or what went wrong.
+ipcMain.handle('aura:settings', () => settings && { values: settings.values, fresh: settings.fresh && !screenshotPath });
+ipcMain.handle('aura:save-settings', (_e, values) => {
+  try {
+    settings.values = settings.save(values);
+    settings.fresh = false;
+    return null;
+  } catch (err) {
+    return `This couldn’t be saved: ${err.message}`;
+  }
+});
 
 // ── Lifecycle ───────────────────────────────────────────────────────────────
 let framesThisSecond = 0;

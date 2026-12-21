@@ -25,6 +25,9 @@ document.body.classList.add(`style-${styleName}`);
 if (style.horizon) document.body.style.setProperty('--horizon', style.horizon);
 document.body.hidden = false;
 
+// A style that can be changed by its owner brings its settings, and the panel for them.
+const saved = style.settings ? await window.aura.settings() : null;
+
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const visualizer = createVisualizer(
@@ -41,6 +44,8 @@ const scene = style.createScene({
   spectrum: document.getElementById('ridge'),
   spectrumGlow: document.getElementById('ridge-glow'),
   palette: fixedPalette,
+  ownColors: params.has('own'),
+  settings: saved?.values,
   reducedMotion,
 });
 const view = createNowPlayingView(document, {
@@ -112,12 +117,39 @@ requestAnimationFrame(loop);
 
 window.aura.ready();
 
+let panel = null;
+if (saved) {
+  const [{ createPanel }] = await Promise.all([import('./panel.js'), loadStylesheet(new URL('panel.css', import.meta.url))]);
+  panel = createPanel(style.settings, {
+    ...saved,
+    onChange: (values) => scene.settings?.(values),
+    save: window.aura.saveSettings,
+  });
+}
+
+// On a wall nobody is pointing at anything: the pointer, the × and the way into the
+// settings go until the mouse moves.
+if (params.has('tv')) {
+  const IDLE_AFTER_MS = 3000;
+  document.body.classList.add('is-tv');
+  let idle = null;
+  const awake = () => {
+    document.body.classList.remove('is-idle');
+    clearTimeout(idle);
+    idle = setTimeout(() => document.body.classList.add('is-idle'), IDLE_AFTER_MS);
+  };
+  for (const event of ['pointermove', 'pointerdown', 'keydown']) addEventListener(event, awake);
+  awake();
+}
+
 document.getElementById('close').addEventListener('click', () => window.aura.quit());
 
 const KEYS = {
   ' ': () => window.aura.control('play-pause'),
   ArrowLeft: () => window.aura.control('previous'),
   ArrowRight: () => window.aura.control('next'),
+  s: () => panel?.toggle(),
+  S: () => panel?.toggle(),
   f: () => window.aura.toggleFullscreen(),
   F: () => window.aura.toggleFullscreen(),
   Escape: () => window.aura.exitFullscreen(),
@@ -126,6 +158,11 @@ const KEYS = {
 };
 
 addEventListener('keydown', (event) => {
+  // In the panel the keys are for typing.
+  if (panel?.open) {
+    if (event.key === 'Escape') panel.toggle(false);
+    return;
+  }
   const action = KEYS[event.key];
   if (!action || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
   event.preventDefault();

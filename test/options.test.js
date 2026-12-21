@@ -39,7 +39,7 @@ test('short flags do the same as the long ones', () => {
     parseOptions(['--style', 'bare', '--colors', 'cava', '--keep-terminal']),
   );
   assert.deepEqual(parseOptions(['-h']), { help: true });
-  assert.equal(parseOptions(['-s', '-k']).error, '-s needs a name. Choose one of: full, bare, cat, fireplace, synthwave, tokyo, vinyl.');
+  assert.equal(parseOptions(['-s', '-k']).error, '-s needs a name. Choose one of: full, bare, cafe, cat, fireplace, synthwave, tokyo, vinyl.');
 });
 
 test('a mistyped name lists the valid ones', () => {
@@ -48,7 +48,7 @@ test('a mistyped name lists the valid ones', () => {
 });
 
 test('a flag without its value says so', () => {
-  assert.equal(parseOptions(['--style']).error, '--style needs a name. Choose one of: full, bare, cat, fireplace, synthwave, tokyo, vinyl.');
+  assert.equal(parseOptions(['--style']).error, '--style needs a name. Choose one of: full, bare, cafe, cat, fireplace, synthwave, tokyo, vinyl.');
   assert.match(parseOptions(['--style', '--fps']).error, /--style needs a name/);
   assert.match(parseOptions(['--size']).error, /--size needs a value/);
 });
@@ -69,4 +69,16 @@ test('help wins and names every look', () => {
 test('appArgs skips electron, its switches and the app folder', () => {
   assert.deepEqual(appArgs(['/e/electron', '--log-level=3', '/repo', '--style', 'bare']), ['--style', 'bare']);
   assert.deepEqual(appArgs(['electron', '.']), []);
+});
+
+test('settings belong to a style that has them, and a screen on a wall has its own switch', () => {
+  const { options } = parseOptions(['-s', 'cafe', '--settings', 'harbour.json', '--tv']);
+  assert.deepEqual([options.settings, options.tv], ['harbour.json', true]);
+  assert.equal(parseOptions(['--settings', 'x.json']).error, "the style 'full' has no settings.");
+  assert.match(helpText(), /--settings <file>.*\(cafe\)/);
+});
+
+test('a style can tell its own colours from typed ones, even when they are the same', () => {
+  assert.equal(parseOptions(['-s', 'cafe']).options.ownColors, true);
+  assert.equal(parseOptions(['-s', 'cafe', '-c', 'cover']).options.ownColors, false);
 });

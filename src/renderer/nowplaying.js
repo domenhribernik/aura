@@ -69,6 +69,7 @@ export function createNowPlayingView(root, { scene, onPalette, fixedPalette = nu
     scene.song?.({
       title: shownTitle,
       meta: shownMeta,
+      artist: next?.artist ?? null,
       playing: next?.status === 'Playing',
       empty: !next,
       artPending: Boolean(next?.artPending), // its cover is still loading
