@@ -71,21 +71,29 @@ arrange(); // before the first frame
 new ResizeObserver(arrange).observe(text);
 addEventListener('resize', arrange);
 
+let playing = false;
 window.aura.onNowPlaying((np) => {
   view.update(np);
-  visualizer.setPlaying(np?.status === 'Playing');
+  playing = np?.status === 'Playing';
+  visualizer.setPlaying(playing);
   requestAnimationFrame(arrange);
 });
 const debug = params.has('debug');
 let debugFrames = 0;
 let debugPeak = 0;
-window.aura.onFrame(({ left, right }) => {
+const onFrame = ({ left, right }) => {
   visualizer.setFrame(left, right);
   if (debug) {
     debugFrames++;
     debugPeak = Math.max(debugPeak, ...left, ...right);
   }
-});
+};
+if (params.has('listen')) {
+  const { listen } = await import('./ears.js');
+  listen({ bands: style.visualizer.bandsPerChannel, onFrame, playing: () => playing });
+} else {
+  window.aura.onFrame(onFrame);
+}
 if (debug) {
   setInterval(() => {
     console.info(

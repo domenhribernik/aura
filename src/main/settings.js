@@ -5,8 +5,9 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { cleanSettings } from '../renderer/settings.js';
 
-export function settingsPath(style, env = process.env) {
-  return join(env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'aura', `${style}.json`);
+export function settingsPath(style, env = process.env, system = process.platform) {
+  const home = (system === 'win32' && env.APPDATA) || env.XDG_CONFIG_HOME || join(homedir(), '.config');
+  return join(home, 'aura', `${style}.json`);
 }
 
 // { values, fresh, problem, save }. save() returns what it kept. `fresh` is true until something has been saved.

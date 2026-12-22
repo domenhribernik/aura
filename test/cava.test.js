@@ -53,7 +53,8 @@ test('parseCavaLine rejects empty and non-numeric lines', () => {
   assert.equal(parseCavaLine('1;x;3;4;', 2), null);
 });
 
-test('startCava delivers frames from a cava that opens raw_target by path', async () => {
+// Needs a FIFO, which Windows doesn't have; there the window listens for itself.
+test('startCava delivers frames from a cava that opens raw_target by path', { skip: process.platform === 'win32' }, async () => {
   const { startCava } = await import('../src/main/cava.js');
   const fake = new URL('./fixtures/fake-cava.js', import.meta.url).pathname;
   const frames = [];

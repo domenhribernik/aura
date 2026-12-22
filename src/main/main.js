@@ -1,14 +1,11 @@
-// aura's main process: owns cava, playerctl and artwork, and feeds the window.
+// aura's main process: owns the sound, the players and the artwork, and feeds the window.
 import { app, BrowserWindow, ipcMain, powerSaveBlocker, screen } from 'electron';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { isatty } from 'node:tty';
 import { fileURLToPath } from 'node:url';
-import { startCava } from './cava.js';
-import { startPlayerctl } from './playerctl.js';
 import { loadArtwork } from './artwork.js';
 import { createNowPlaying } from './nowplaying.js';
 import { appArgs, helpText, parseOptions } from './options.js';
-import { ancestorPids, hideTerminal } from './terminal.js';
+import { loadPlatform } from './platforms/index.js';
 import { findLooks } from './looks.js';
 import { openSettings, settingsPath } from './settings.js';
 
@@ -21,6 +18,7 @@ function leave(message, code) {
   process.exit(code);
 }
 
+const platform = await loadPlatform();
 const looks = await findLooks().catch((err) => leave(`aura: ${err.message}`, 2));
 const parsed = parseOptions(appArgs(process.argv), looks);
 if (parsed.help) leave(helpText(looks), 0);
@@ -85,10 +83,18 @@ function createWindow() {
   });
   if (screenshotPath) win.webContents.setFrameRate(60);
   win.removeMenu();
+  if (!platform.startSound) {
+    // The window listens itself: it gets the computer's sound, and for the picture that
+    // has to come with it, its own. The screen is never captured.
+    win.webContents.session.setDisplayMediaRequestHandler((request, answer) =>
+      answer({ video: request.frame, audio: 'loopback' }),
+    );
+  }
   win.loadFile(here('../renderer/index.html'), {
     query: {
       style: options.style,
       palette: JSON.stringify(palette),
+      ...(platform.startSound ? {} : { listen: '1' }),
       ...(options.ownColors ? { own: '1' } : {}),
       ...(options.tv ? { tv: '1' } : {}),
       ...(showFps ? { fps: '1' } : {}),
@@ -98,10 +104,7 @@ function createWindow() {
   if (!screenshotPath) {
     // KWin hides the terminal the moment this window appears, so it has to be
     // watching first.
-    const swap =
-      !options.keepTerminal && isatty(0)
-        ? hideTerminal({ auraPid: process.pid, ancestors: ancestorPids(process.pid) })
-        : Promise.resolve(false);
+    const swap = options.keepTerminal ? Promise.resolve(false) : platform.takeTerminal(process.pid);
     win.once('ready-to-show', async () => {
       const hidden = await swap;
       if (verbose) console.log(`terminal: ${hidden ? 'handed to KWin' : 'kept'}`);
@@ -157,8 +160,6 @@ ipcMain.handle('aura:save-settings', (_e, values) => {
 });
 
 // ── Lifecycle ───────────────────────────────────────────────────────────────
-let framesThisSecond = 0;
-
 app.whenReady().then(() => {
   createWindow();
 
@@ -166,28 +167,38 @@ app.whenReady().then(() => {
     const d = screen.getPrimaryDisplay();
     console.log(`display: ${d.size.width}x${d.size.height} work ${d.workAreaSize.width}x${d.workAreaSize.height} scale ${d.scaleFactor}`);
     if (!screenshotPath) win.once('show', () => console.log(`window: ${JSON.stringify(win.getBounds())}`));
-    setInterval(() => {
-      console.log(`cava: ${framesThisSecond} frames/s`);
-      framesThisSecond = 0;
-    }, 1000).unref();
   }
 
-  sources.push(
-    startCava({
-      barsPerChannel: visualizer.bandsPerChannel,
-      framerate: 60,
-      onFrame: (frame) => {
-        framesThisSecond++;
-        send('aura:frame', frame);
-      },
-      onExit: (err) => verbose && err && console.log(`cava: ${err.message}`),
-    }),
-  );
+  if (platform.startSound) {
+    let framesThisSecond = 0;
+    if (verbose) {
+      setInterval(() => {
+        console.log(`cava: ${framesThisSecond} frames/s`);
+        framesThisSecond = 0;
+      }, 1000).unref();
+    }
+    sources.push(
+      platform.startSound({
+        barsPerChannel: visualizer.bandsPerChannel,
+        framerate: 60,
+        onFrame: (frame) => {
+          framesThisSecond++;
+          send('aura:frame', frame);
+        },
+        onExit: (err) => verbose && err && console.log(`cava: ${err.message}`),
+      }),
+    );
+  }
 
   if (fakePath) {
     nowPlaying.set(JSON.parse(readFileSync(fakePath, 'utf8')));
   } else {
-    sources.push(startPlayerctl({ onState: nowPlaying.set }));
+    sources.push(
+      platform.startPlayers({
+        onState: nowPlaying.set,
+        onExit: (err) => verbose && console.log(`players: ${err.message}`),
+      }),
+    );
   }
 });
 

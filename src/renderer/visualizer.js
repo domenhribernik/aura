@@ -1,4 +1,4 @@
-// The visualizer engine: smooths cava's bands, blends the palette and runs the
+// The visualizer engine: smooths the bands, blends the palette and runs the
 // glow that swells on the kick. What it looks like is up
 // to the style's own visualizer, which draws one frame from a `view`:
 //   canvas       the sharp canvas, for a glow made from the finished picture
@@ -140,7 +140,7 @@ export function createVisualizer(canvas, glowCanvas, look, { horizon = null, red
       resize();
 
       if (now - lastFrameAt > STALE_AFTER_MS) {
-        targetL = new Float32Array(bands); // cava stopped: let it settle
+        targetL = new Float32Array(bands); // the sound stopped: let it settle
         targetR = new Float32Array(bands);
       }
       const span = 2 * bands - 2;

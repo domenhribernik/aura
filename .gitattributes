@@ -1,0 +1,5 @@
+# The same bytes on every system: bin/aura is a shell script, and the example
+# shop holds its logo byte for byte.
+* text=auto eol=lf
+*.webp binary
+*.png binary

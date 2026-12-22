@@ -1,11 +1,11 @@
 # aura
 
-A music visualizer window for Linux, in the spirit of cava: it shows what's
-playing — cover, title, artist, album, time — and a smooth spectrum that rises
-from the bottom edge in the cover's own colours. Every song repaints the window.
+A music visualizer window for Windows and Linux: it shows what's playing — cover,
+title, artist, album, time — and a smooth spectrum that rises from the bottom edge
+in the cover's own colours. Every song repaints the window.
 
-It follows whichever player is active (Spotify, browsers, mpv — anything that
-shows up in KDE's media controls), and reads audio the same way cava does.
+It follows whichever player is active: Spotify, browsers, mpv — anything that shows
+up in the media controls of Windows or of your Linux desktop.
 
 ## Run
 
@@ -81,7 +81,7 @@ and is saved as you make it:
 | Background | light, dark, or light by day and dark from an hour you choose until 6:00. It turns with a song, never in the middle of one |
 | Lettering | plain, round or classic; all three set Japanese too |
 
-They are kept in `~/.config/aura/cafe.json`, or in the file you give to `--settings`. That file
+They are kept in `~/.config/aura/cafe.json` (on Windows `%APPDATA%\aura\cafe.json`), or in the file you give to `--settings`. That file
 holds the logo too, so it is all you need to move a shop to another computer. `-c` overrides
 the colours while it is typed.
 
@@ -92,7 +92,8 @@ pixels, so nothing stands on the same spot all day.
 `-k` is short for `--keep-terminal`, and `-h` for `--help`.
 
 To make a look your usual one, add an alias to `~/.zshrc`, for example
-`alias aura='aura -s vinyl'`.
+`alias aura='aura -s vinyl'`. In PowerShell, add `function aura { aura.cmd -s vinyl @args }`
+to the file that `$PROFILE` names.
 
 | Key | Does |
 |---|---|
@@ -108,14 +109,30 @@ gets a tile like any window; the layout adapts from narrow tiles to fullscreen.
 The terminal is hidden, not closed: it comes back when aura quits, even after a
 crash. Krohnkite puts new windows last, so aura lands in the terminal's own tile
 when that terminal was the last window you opened. Other tabs in the same
-terminal window hide with it. This needs KWin; elsewhere the terminal just stays.
+terminal window hide with it. This needs KWin; elsewhere, Windows included, the terminal just stays.
 
 ## Install
+
+### Windows
+
+Needs Windows 10 or 11 and Node 22+, nothing else. In the project's folder:
+
+```sh
+npm install
+npm link
+```
+
+Then type `aura` in any terminal. The first start downloads Electron, and the first
+`tokyo` takes a few seconds while the graphics card gets ready. After a `git pull`,
+run `npm install` again if `package.json` has changed.
+
+### Linux
 
 Needs Node 22+, `cava`, and `playerctl`.
 
 ```sh
 npm install
+npx install-electron
 ln -sf "$PWD/bin/aura" ~/.local/bin/aura
 ```
 
@@ -185,15 +202,39 @@ ignored, so helpers can live in one.
 
 ## How it works
 
+- `src/main/platforms/` holds what differs between systems: who hears the music, who
+  knows the song, and whether the terminal can make way. `index.js` says what a system
+  has to bring, and everything else in aura is shared.
+
+On Windows:
+
+- `src/renderer/ears.js` listens to what the computer plays, and `spectrum.js` turns it
+  into bands. Nothing is recorded, and the screen isn't captured.
+- `src/main/windows/players.ps1` watches Windows' media controls, in the PowerShell that
+  comes with Windows. `players.js` turns that into the same states as on Linux.
+
+On Linux:
+
 - `src/main/cava.js` runs cava with a generated config and reads raw frames
   from a FIFO (48 bands per channel, 60 fps).
 - `src/main/playerctl.js` + `players.js` follow MPRIS via `playerctl --follow`
   and pick the player that most recently started playing.
+- `src/main/terminal.js` loads `kwin/swallow.js` into KWin, which swaps the
+  terminal and aura.
+
+On both:
+
 - `src/main/artwork.js` + `nowplaying.js` turn cover URLs into data URLs and
   keep the old cover up until the new one has loaded.
 - `src/main/looks.js` finds the looks; `options.js` reads the flags.
 - `src/main/settings.js` keeps a style's settings; `src/renderer/panel.js` shows them.
-- `src/main/terminal.js` loads `kwin/swallow.js` into KWin, which swaps the
-  terminal and aura.
 - `src/renderer/` draws the window. `app.js` loads the chosen style, `nowplaying.js` does the text, progress and palette, and
   `visualizer.js` the smoothing and glow.
+
+### macOS, one day
+
+aura doesn't run there yet. macOS isn't Linux underneath, so it needs a file of its own in
+`src/main/platforms/`: a way to hear the computer (the window's own ears may do, once
+Electron can capture the system's sound there) and a way to read what's playing, which is
+the harder part, as Apple keeps that to itself. The window, the looks and the `aura`
+command wouldn't change.
